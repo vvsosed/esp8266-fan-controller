@@ -267,9 +267,10 @@ PCB_PARTS = {
     # 12 V input, left edge
     "J2": (5.4, 11.0, 270),          # pad 1 (+) at (5.4, 11), pad 2 (-) at (5.4, 16.08); the wire openings, the footprint's +y face, toward the left edge
     "F1": (13.5, 15.6, 270),         # pad 1 (13.5, 13.05) from J2, pad 2 (13.5, 18.15) the fused +12V; as high as SW1 allows
-    "D2": (15.68, 26.4, 180),        # series Schottky, standing below F1: the body on the cathode (pad 1) at (15.68, 26.4), the bare
-                                     # anode pad at (10.6, 26.4), clear of J7's pin names on its left; the "A" mark lands above it, not
-                                     # on R13's reference below (the CathodeUp variant would put its "K" there)
+    "D2": (15.68, 26.05, 180),       # series Schottky, standing below F1: the body on the cathode (pad 1) at (15.68, 26.05), the bare
+                                     # anode pad at (10.6, 26.05), clear of J7's pin names on its left; the "A" mark lands above it, not
+                                     # on R13's reference below (the CathodeUp variant would put its "K" there). 0.05 mm under F1's
+                                     # courtyard, so its silk circle clears R14's reference
     "J7": (3.5, 22.5, 0),            # flow: 12V, GND, FLOW down the edge
     "C1": (20.7, 23.0, 270),         # below the pull-ups, the closest free spot to the VCC pad; 1.5 mm down to clear the +12V trunk
     # pull-ups of the module's left-hand pins, in the gap between F1 and the module
@@ -345,13 +346,13 @@ SPOKE = 1.0
 ROUTES = [
     # ---- 12 V in: J2 to the fuse; the fuse down to the diode's anode on the back, under the trunk
     ("+12V_IN", "F.Cu", ["J2.1", (11.45, 11.0), "F1.1"]),
-    ("+12V_FUSED", "B.Cu", ["F1.2", (13.5, 23.5), "D2.2"]),
+    ("+12V_FUSED", "B.Cu", ["F1.2", (13.5, 23.15), "D2.2"]),
     # the +12V trunk starts at the cathode: up past the fuse, east under the module's bottom edge (0.35 mm below the
     # fuse's lower pad, so 0.4 mm lower than its eastern half, which the regulator's input pad bounds), down to Q3's source
     ("+12V", "F.Cu", ["D2.1", (15.68, 21.5), (16.78, 20.4), (24.2, 20.4), (24.6, 20.0), (48.0, 20.0), (48.0, 21.8), (50.92, 24.72),
                       "Q3.3"]),
     ("+12V", "F.Cu", [(27.38, 20.0), "U2.1"]),
-    ("+12V", "F.Cu", [(15.68, 23.6), (14.58, 22.5), "J7.1"], 1.5),       # the flow header's 12 V, off the trunk's first leg
+    ("+12V", "F.Cu", [(15.68, 21.5), (14.68, 22.5), "J7.1"], 1.5),       # the flow header's 12 V, from the trunk's first corner
     ("+12V", "F.Cu", [(50.92, 26.5), "R12.2"], 1.5),
     # the switched 12 V: D1 straight above Q3's drain; from the drain down to the fan row on the back, spurs up to the headers
     ("+12V_SW", "F.Cu", ["D1.1", "Q3.2"]),
@@ -412,8 +413,8 @@ ROUTES = [
     ("PWM", "F.Cu", ["J5.4", (57.62, 40.6)]),
     ("TACH1", "F.Cu", ["J3.3", (16.08, 41.75)]),
     ("TACH1", "B.Cu", [(16.08, 41.75), (16.08, 30.6)]),
-    # up the front between R14 and R4, a jog east past the diode's anode, then the back under the +12V trunk and up
-    # between the pull-ups
+    # up the front between R14 and R4, a jog east past the diode's cathode pad (the one its body stands on), then the
+    # back under the +12V trunk and up between the pull-ups
     ("TACH1", "F.Cu", [(16.08, 30.6), (16.08, 29.8), (17.75, 28.13), (17.75, 22.3)]),
     # the J3 branch crosses the module on the back: on the front it would pass between two castellations, where solder bridges
     ("TACH1", "B.Cu", [(17.75, 22.3), (16.08, 20.63), (16.08, 17.0), (19.2, 13.88), (19.2, 4.5), (43.4, 4.5), (45.6, 6.7)]),
@@ -422,7 +423,7 @@ ROUTES = [
     ("TACH2", "F.Cu", [(37.0, 39.3), (37.0, 22.3)]),
     ("TACH2", "B.Cu", [(37.0, 22.3), (37.0, 14.3)]),
     ("TACH2", "F.Cu", [(37.0, 14.3), (37.0, 9.0), (37.5, 8.5), (41.6, 8.5), "U1.19"]),
-    # the 12 V switch: gate net on the back round the reverse diode, Q2's base on the front under Q3
+    # the 12 V switch: gate net on the back, Q2's base on the front under Q3
     ("GATE", "B.Cu", ["Q2.3", (49.12, 24.4), (60.1, 24.4), (61.5, 25.8), "R12.1"]),
     ("GATE", "F.Cu", ["R12.1", (58.9, 28.1), (58.9, 32.6), "Q3.1"]),
     ("Q2_B", "F.Cu", ["Q2.2", (49.1, 29.96), (49.1, 36.6), (50.5, 38.0), (59.0, 38.0), (60.4, 39.4), "R6.2"]),
@@ -443,7 +444,7 @@ REF_AT = {
     "SW1": (11.0, 6.0, 0), "SW2": (59.0, 6.0, 0), "C1": "above",
     "R4": (20.6, 34.81, 90), "Q4": (6.15, 37.65, 0),
     "R5": (31.31, 38.1, 0), "Q1": (45.6, 36.9, 0),
-    "D2": (10.6, 22.3, 0), "R13": (10.3, 29.3, 0), "R14": (13.0, 29.3, 0), "Q2": (50.6, 26.5, 0), "D1": (57.27, 30.5, 0), "R12": (57.7, 26.5, 0), "R3": (67.2, 38.4, 0), "R6": (60.4, 42.8, 0), "Q3": (57.9, 33.0, 0),
+    "D2": (10.6, 22.0, 0), "R13": (11.0, 29.5, 0), "R14": (14.5, 29.5, 0), "Q2": (50.6, 26.5, 0), "D1": (57.27, 30.5, 0), "R12": (57.7, 26.5, 0), "R3": (67.2, 38.4, 0), "R6": (60.4, 42.8, 0), "Q3": (57.9, 33.0, 0),
     "J1": (67.2, 16.5, 0), "J6": (67.2, 17.6, 0), "J8": (67.2, 27.6, 0),
     "J3": "hide", "J4": "hide", "J5": "hide", "H1": "hide", "H2": "hide", "H3": "hide", "H4": "hide",
 }

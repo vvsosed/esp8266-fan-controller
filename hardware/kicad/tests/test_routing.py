@@ -77,14 +77,16 @@ class RoutingTest(unittest.TestCase):
                 continue
             w, net = mm(t.GetWidth()), t.GetNetname()
             self.assertGreaterEqual(w, 0.3, net)
-            if net in ("+12V_IN", "+12V", "+12V_SW"):
+            if net in ("+12V_IN", "+12V_FUSED", "+12V", "+12V_SW"):
                 self.assertGreaterEqual(w, 1.5, net)
             if net == "3V3":
                 self.assertGreaterEqual(w, 0.5)
 
     def test_trunk_is_two_mm(self):
-        widths = {mm(t.GetWidth()) for t in tracks(self.board) if t.GetClass() == "PCB_TRACK" and t.GetNetname() == "+12V_IN"}
-        self.assertEqual(widths, {2.0})
+        """The input and the fused link, which carry everything, are 2 mm throughout."""
+        for net in ("+12V_IN", "+12V_FUSED"):
+            widths = {mm(t.GetWidth()) for t in tracks(self.board) if t.GetClass() == "PCB_TRACK" and t.GetNetname() == net}
+            self.assertEqual(widths, {2.0}, net)
 
     def test_labels_present_and_clear_of_parts(self):
         """Every pin label and marking is there, none is centred under a part, and the silk DRC finds nothing printed

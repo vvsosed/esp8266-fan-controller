@@ -2,7 +2,7 @@
 ** Created on 2026-11-22 **
 ** Report includes: Errors, Warnings, Exclusions **
 
-** Found 3 DRC violations **
+** Found 2 DRC violations **
 [silk_edge_clearance]: Silkscreen clipped by board edge
     Rule: board setup constraints silk; warning
     @(0.0000 mm, 0.0000 mm): Rectangle on Edge.Cuts
@@ -11,9 +11,6 @@
     Rule: board setup constraints silk; warning
     @(0.0000 mm, 0.0000 mm): Rectangle on Edge.Cuts
     @(43.1200 mm, -7.1200 mm): Segment of U1 on F.Silkscreen
-[track_dangling]: Track has unconnected end
-    Local override; warning
-    @(15.6800 mm, 23.6000 mm): Track [+12V] on F.Cu, length 1.5556 mm
 
 ** Found 0 unconnected pads **
 
