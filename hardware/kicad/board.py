@@ -11,7 +11,7 @@ import schematic
 
 FOOTPRINT_DIR = Path("/usr/share/kicad/footprints")
 PROJECT_FP = Path(__file__).resolve().parent / "fan_controller.pretty"
-KICAD_CLI = "kicad-cli"
+KICAD_CLI, CLI_ENV = schematic.KICAD_CLI, schematic.CLI_ENV     # one definition: every kicad-cli call runs in the C locale
 SHEET = "fan_controller.kicad_sch"
 
 
@@ -255,7 +255,7 @@ def drc(path, severity="error"):
     """kicad-cli's DRC report as a dict: 'violations', 'unconnected_items', 'schematic_parity'. severity "all" adds warnings."""
     out = Path(path).with_suffix(".drc.json")
     subprocess.run([KICAD_CLI, "pcb", "drc", "--format", "json", "--schematic-parity", "--refill-zones", "--severity-" + severity,
-                    "-o", str(out), str(path)], check=False, capture_output=True, text=True)
+                    "-o", str(out), str(path)], check=False, capture_output=True, text=True, env=CLI_ENV)
     rep = json.loads(out.read_text(encoding="utf-8"))
     out.unlink()
     return rep

@@ -6,6 +6,7 @@ are y up, so `pin_xy()` flips, mirrors and rotates them to find where a placed p
 """
 import copy
 import json
+import os
 import subprocess
 import tempfile
 from dataclasses import dataclass
@@ -17,6 +18,8 @@ from sexp import Sym, dump, find, find_all, parse
 SYMBOL_DIR = Path("/usr/share/kicad/symbols")
 PROJECT_SYM = Path(__file__).resolve().parent / "fan_controller.kicad_sym"
 KICAD_CLI = "kicad-cli"
+CLI_ENV = {**os.environ, "LC_ALL": "C.UTF-8"}     # kicad-cli writes numbers the way the locale says (a uk_UA desk puts decimal
+                                                 # commas in the drill map's legend); the fab files are made in the C locale
 POWER_LIB = {"GND": "power:GND", "3V3": "power:+3V3"}      # other nets starting with +12V use power:+12V
 _LIBS = {}
 
@@ -265,7 +268,7 @@ class Schematic:
 
 
 def run(cmd):
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, env=CLI_ENV)
     if r.returncode != 0:
         raise RuntimeError(f"{' '.join(cmd)} failed ({r.returncode}):\n{r.stdout}\n{r.stderr[-2000:]}")
     return r
@@ -275,7 +278,7 @@ def erc(path):
     """Error-level ERC violations of a schematic, as kicad-cli reports them."""
     with tempfile.TemporaryDirectory() as d:
         out = Path(d) / "erc.json"
-        subprocess.run([KICAD_CLI, "sch", "erc", "--format", "json", "--severity-error", "-o", str(out), str(path)], capture_output=True, text=True)
+        subprocess.run([KICAD_CLI, "sch", "erc", "--format", "json", "--severity-error", "-o", str(out), str(path)], capture_output=True, text=True, env=CLI_ENV)
         rep = json.loads(out.read_text())
     return [v for sheet in rep.get("sheets", []) for v in sheet.get("violations", [])]
 

@@ -94,7 +94,7 @@ PDF_STAMP = re.compile(rb"D:\d{4}:\d{2}:\d{2}:\d{2}:\d{2}:\d{2}")
 
 
 def _cli(*args):
-    r = subprocess.run([board.KICAD_CLI, *map(str, args)], capture_output=True, text=True)
+    r = subprocess.run([board.KICAD_CLI, *map(str, args)], capture_output=True, text=True, env=board.CLI_ENV)
     if r.returncode != 0:
         noise = ("assert", "property.h", "Debug:")
         raise RuntimeError("kicad-cli " + " ".join(map(str, args[:3])) + " failed:\n"

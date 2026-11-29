@@ -1,0 +1,33 @@
+# The KiCad project's tests, on every pull request and on main. They run in KiCad's own image, pinned to the version the
+# committed files were generated with, because test_gen compares what gen.py writes today with the committed bytes.
+name: ci
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:10.0.8        # the version the committed files were made with: bump it when the desk's KiCad moves
+      options: --user root
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versions
+        run: |
+          kicad-cli version
+          python3 -c "import pcbnew; print('pcbnew', pcbnew.GetBuildVersion())"
+      - name: KiCad library tables
+        # a fresh KiCad has no global library tables until its GUI writes them, and kicad-cli then flags every part
+        # as coming from a library it doesn't know, which the committed ERC and DRC reports don't
+        run: |
+          d=~/.config/kicad/$(kicad-cli version | cut -d. -f1,2)
+          mkdir -p "$d"
+          cp /usr/share/kicad/template/fp-lib-table /usr/share/kicad/template/sym-lib-table "$d"/
+      - name: KiCad project tests
+        run: python3 -m unittest discover -s hardware/kicad/tests -v
+      - name: What differs from the committed files
+        if: failure()
+        run: python3 hardware/kicad/diffout.py
