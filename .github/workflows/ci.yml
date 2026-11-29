@@ -1,0 +1,23 @@
+# The KiCad project's tests, on every pull request and on main. They run in KiCad's own image, pinned to the version the
+# committed files were generated with, because test_gen compares what gen.py writes today with the committed bytes.
+name: ci
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:10.0.8
+      options: --user root
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versions
+        run: |
+          kicad-cli version
+          python3 -c "import pcbnew; print('pcbnew', pcbnew.GetBuildVersion())"
+      - name: KiCad project tests
+        run: python3 -m unittest discover -s hardware/kicad/tests -v
