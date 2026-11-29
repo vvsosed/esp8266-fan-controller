@@ -21,3 +21,6 @@ jobs:
           python3 -c "import pcbnew; print('pcbnew', pcbnew.GetBuildVersion())"
       - name: KiCad project tests
         run: python3 -m unittest discover -s hardware/kicad/tests -v
+      - name: What differs from the committed files
+        if: failure()
+        run: python3 hardware/kicad/diffout.py
