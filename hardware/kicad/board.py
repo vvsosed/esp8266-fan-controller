@@ -1,5 +1,6 @@
 """The PCB through pcbnew: outline, holes, footprints, ground zones, silkscreen; and the DRC runner."""
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -12,6 +13,8 @@ import schematic
 FOOTPRINT_DIR = Path("/usr/share/kicad/footprints")
 PROJECT_FP = Path(__file__).resolve().parent / "fan_controller.pretty"
 KICAD_CLI = "kicad-cli"
+CLI_ENV = {**os.environ, "LC_ALL": "C.UTF-8"}     # kicad-cli writes numbers the way the locale says (a uk_UA desk puts decimal
+                                                 # commas in the drill map's legend); the fab files are made in the C locale
 SHEET = "fan_controller.kicad_sch"
 
 
@@ -255,7 +258,7 @@ def drc(path, severity="error"):
     """kicad-cli's DRC report as a dict: 'violations', 'unconnected_items', 'schematic_parity'. severity "all" adds warnings."""
     out = Path(path).with_suffix(".drc.json")
     subprocess.run([KICAD_CLI, "pcb", "drc", "--format", "json", "--schematic-parity", "--refill-zones", "--severity-" + severity,
-                    "-o", str(out), str(path)], check=False, capture_output=True, text=True)
+                    "-o", str(out), str(path)], check=False, capture_output=True, text=True, env=CLI_ENV)
     rep = json.loads(out.read_text(encoding="utf-8"))
     out.unlink()
     return rep

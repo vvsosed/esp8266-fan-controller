@@ -19,6 +19,12 @@ jobs:
         run: |
           kicad-cli version
           python3 -c "import pcbnew; print('pcbnew', pcbnew.GetBuildVersion())"
+      - name: KiCad library tables
+        # a fresh KiCad has no global library tables until its GUI writes them, and kicad-cli then flags every part
+        # as coming from a library it doesn't know, which the committed ERC and DRC reports don't
+        run: |
+          mkdir -p ~/.config/kicad/10.0
+          cp /usr/share/kicad/template/fp-lib-table /usr/share/kicad/template/sym-lib-table ~/.config/kicad/10.0/
       - name: KiCad project tests
         run: python3 -m unittest discover -s hardware/kicad/tests -v
       - name: What differs from the committed files
