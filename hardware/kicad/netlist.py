@@ -1,8 +1,8 @@
 """The controller's netlist, derived from the perfboard plan in docs/board/data.py.
 
 `docs/board/gen.py`'s `check()` resolves every hole of the perfboard to a net; this module maps each
-part's holes to KiCad pin numbers, renames the nets, splits the 12 V input for the fuse and adds the
-fuse, the reverse-polarity diode and the mounting holes. Schematic and PCB are both built from
+part's holes to KiCad pin numbers, renames the nets, splits the 12 V input for the fuse and the series
+Schottky and adds the fuse, the diode and the mounting holes. Schematic and PCB are both built from
 `PARTS` and `NETS`, so a circuit change is made in data.py and flows to all three.
 """
 import importlib.util
@@ -37,7 +37,7 @@ class Part:
     pins: dict          # KiCad pin number -> net name, None = no connect
 
 
-POWER_NETS = ("+12V_IN", "+12V", "+12V_SW", "3V3", "GND")
+POWER_NETS = ("+12V_IN", "+12V_FUSED", "+12V", "+12V_SW", "3V3", "GND")
 
 NET_NAME = {"3V3": "3V3", "GND": "GND", "+12 V": "+12V", "+12 V sw": "+12V_SW", "PWM": "PWM",
             "tach 1": "TACH1", "tach 2": "TACH2", "tach 3": "TACH3", "DQ": "DQ", "IO16": "IO16", "IO12": "IO12",
@@ -66,8 +66,9 @@ KIND = {
 FOOTPRINT = {"R3": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical"}   # standing: the only one that fits below J8's labels
 
 ADDED = [
-    Part("F1", "Device:Polyfuse", "fan_controller:Polyfuse_Radial_P5.1mm", "MF-R250", {"1": "+12V_IN", "2": "+12V"}),
-    Part("D2", "Diode:1N5401", "Diode_THT:D_DO-201AD_P12.70mm_Horizontal", "1N5401", {"1": "+12V", "2": "GND"}),
+    Part("F1", "Device:Polyfuse", "fan_controller:Polyfuse_Radial_P5.1mm", "MF-R250", {"1": "+12V_IN", "2": "+12V_FUSED"}),
+    Part("D2", "Diode:1N5822", "Diode_THT:D_DO-201AD_P5.08mm_Vertical_AnodeUp", "1N5822",         # series Schottky, standing
+         {"1": "+12V", "2": "+12V_FUSED"}),                                                        # 1 = cathode onto the rail
 ] + [Part(f"H{i}", "Mechanical:MountingHole_Pad", "MountingHole:MountingHole_3.2mm_M3_DIN965_Pad", "M3", {"1": "GND"})
      for i in range(1, 5)]
 

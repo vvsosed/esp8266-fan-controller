@@ -1,7 +1,7 @@
 "Refs","Value","Footprint","Qty"
 "C1","100n","Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm","1"
 "D1","1N5819","Diode_THT:D_DO-41_SOD81_P7.62mm_Horizontal","1"
-"D2","1N5401","Diode_THT:D_DO-201AD_P12.70mm_Horizontal","1"
+"D2","1N5822","Diode_THT:D_DO-201AD_P5.08mm_Vertical_AnodeUp","1"
 "F1","MF-R250","fan_controller:Polyfuse_Radial_P5.1mm","1"
 "J1","serial","Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical","1"
 "J2","12 V in","TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal","1"

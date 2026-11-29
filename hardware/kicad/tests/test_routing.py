@@ -110,10 +110,10 @@ class RoutingTest(unittest.TestCase):
         self.assertEqual(zero, [])
 
     def test_power_return_pads_well_tied(self):
-        """The 12 V return pads (the input's GND, the fans' GND pins, the reverse diode) tie into the pours through
+        """The 12 V return pads (the input's GND and the fans' GND pins) tie into the pours through
         spokes about 1 mm wide, one of which carries the 1.5 A alone: at least one on each layer and three in all,
         so a spoke lost to a nearby track still leaves two. (The fans' pins lose one to their +12V neighbour.)"""
-        for ref_pad in ("J2.2", "J3.1", "J4.1", "J5.1", "D2.2"):
+        for ref_pad in ("J2.2", "J3.1", "J4.1", "J5.1"):
             ref, num = ref_pad.split(".")
             pad = self.board.FindFootprintByReference(ref).FindPadByNumber(num)
             self.assertEqual(pad.GetNetname(), "GND", ref_pad)
