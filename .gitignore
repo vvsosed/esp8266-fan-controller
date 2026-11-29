@@ -14,3 +14,6 @@ hardware/kicad/*.kicad_prl
 hardware/kicad/~*.lck
 hardware/kicad/_autosave-*
 hardware/kicad/out/gerbers/
+
+# KiCad 10 local history (a nested git repo the editor keeps beside the project)
+hardware/kicad/.history/
