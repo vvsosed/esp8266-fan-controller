@@ -33,7 +33,7 @@ class GenTest(unittest.TestCase):
             c = HERE.parent / "out" / f.name
             if not f.is_file():
                 continue
-            if f.suffix == ".png" and os.environ.get("CI"):
+            if f.suffix == ".png" and os.environ.get("CI") == "true":
                 if not (c.is_file() and c.stat().st_size and f.stat().st_size):
                     stale.append("out/" + f.name)
             elif not (c.is_file() and c.read_bytes() == f.read_bytes()):

@@ -25,8 +25,10 @@ def _mm(nm):
 
 
 def entry(ref, x_nm, y_nm, degrees):
-    """One PCB_PARTS line. KiCad's angle is counter-clockwise like layout.py's, but it reports -90 for 270."""
-    return '    "%s": (%s, %s, %d),' % (ref, _mm(x_nm), _mm(y_nm), round(degrees) % 360)
+    """One PCB_PARTS line. KiCad's angle is counter-clockwise like layout.py's, but it reports -90 for 270; a fractional
+    angle is kept, since board.py passes the table's value straight to SetOrientationDegrees."""
+    rot = round(degrees % 360, 3)
+    return '    "%s": (%s, %s, %s),' % (ref, _mm(x_nm), _mm(y_nm), "%d" % rot if rot == int(rot) else ("%.3f" % rot).rstrip("0"))
 
 
 def board():

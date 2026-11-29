@@ -1,6 +1,5 @@
 """The PCB through pcbnew: outline, holes, footprints, ground zones, silkscreen; and the DRC runner."""
 import json
-import os
 import subprocess
 from pathlib import Path
 
@@ -12,9 +11,7 @@ import schematic
 
 FOOTPRINT_DIR = Path("/usr/share/kicad/footprints")
 PROJECT_FP = Path(__file__).resolve().parent / "fan_controller.pretty"
-KICAD_CLI = "kicad-cli"
-CLI_ENV = {**os.environ, "LC_ALL": "C.UTF-8"}     # kicad-cli writes numbers the way the locale says (a uk_UA desk puts decimal
-                                                 # commas in the drill map's legend); the fab files are made in the C locale
+KICAD_CLI, CLI_ENV = schematic.KICAD_CLI, schematic.CLI_ENV     # one definition: every kicad-cli call runs in the C locale
 SHEET = "fan_controller.kicad_sch"
 
 

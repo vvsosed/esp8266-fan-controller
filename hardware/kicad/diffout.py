@@ -3,10 +3,13 @@
 
     python3 diffout.py          (the CI job runs it when test_gen finds a stale file, so the log shows the why)
 
-Text files get a unified diff, the Gerber zip a diff per member, binaries their sizes and the first differing offset.
+Text files get a unified diff, the Gerber zip a diff per member (Gerber and Excellon are text too), binaries their
+sizes and the first differing offset. Under CI (GitHub sets CI=true) the renders are left out, as test_gen leaves them out
+there: the runner rasterises them differently.
 """
 import difflib
 import io
+import os
 import sys
 import tempfile
 import zipfile
@@ -37,7 +40,7 @@ def zip_diff(name, a, b):
         x, y = za.read(n), zb.read(n)
         if x != y:
             print(f"-- {name}/{n}")
-            text_diff(n, x, y, 20) if n.endswith((".gbr", ".drl", ".gbrjob", ".txt")) else binary_diff(n, x, y)
+            text_diff(n, x, y, 20)
 
 
 def main():
@@ -47,7 +50,13 @@ def main():
     files += sorted(p.relative_to(fresh) for p in (fresh / "out").iterdir() if p.is_file())
     same = True
     for rel in files:
-        a, b = (HERE / rel).read_bytes() if (HERE / rel).is_file() else b"", (fresh / rel).read_bytes()
+        if rel.suffix == ".png" and os.environ.get("CI") == "true":
+            continue
+        if not (HERE / rel).is_file():
+            same = False
+            print(f"== {rel}: not committed")
+            continue
+        a, b = (HERE / rel).read_bytes(), (fresh / rel).read_bytes()
         if a == b:
             continue
         same = False
@@ -58,7 +67,8 @@ def main():
             text_diff(str(rel), a, b)
         else:
             binary_diff(str(rel), a, b)
-    print("everything current" if same else "")
+    if same:
+        print("everything current")
 
 
 if __name__ == "__main__":
