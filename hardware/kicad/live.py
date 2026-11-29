@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
-"""Talk to the PCB editor that has the board open, over KiCad's IPC API (kicad-python, in ~/.venvs/kicad).
+"""Talk to the PCB editor that has the board open, over KiCad's IPC API (kicad-python).
 
-    ~/.venvs/kicad/bin/python live.py reload           reload the board file into the editor (File > Revert): after gen.py
-    ~/.venvs/kicad/bin/python live.py read [REF ...]   print the named parts, or the editor's selection, as PCB_PARTS lines
+    python3 live.py reload           reload the board file into the editor (File > Revert): after gen.py
+    python3 live.py read [REF ...]   print the named parts, or the editor's selection, as PCB_PARTS lines
+
+kicad-python lives in the .venv beside this file, made once with uv on the system Python (the one with pcbnew):
+    uv venv --python /usr/bin/python3 --system-site-packages .venv && uv pip install --python .venv/bin/python kicad-python
+Run with any Python: when kipy isn't importable, the script re-executes itself with that venv's.
 
 The generator never goes through the API (see CLAUDE.md): this is for seeing a build without clicking, and for carrying a
 part nudged in the GUI back into layout.py, which gen.py then rebuilds from. A reload discards unsaved GUI edits.
 """
+import os
 import sys
+from pathlib import Path
 
 CLIENT = "fan-controller-live"       # a client name with a commit left open is blocked until KiCad restarts; keep one for this
+VENV_PYTHON = Path(__file__).resolve().parent / ".venv" / "bin" / "python"
 
 
 def _mm(nm):
@@ -50,6 +57,12 @@ def read(refs):
 
 
 def main(argv):
+    try:
+        import kipy                                          # noqa: F401
+    except ImportError:
+        if VENV_PYTHON.exists() and Path(sys.prefix).resolve() != VENV_PYTHON.parents[1].resolve():   # not in it yet: its python is a link to the system one
+            os.execv(str(VENV_PYTHON), [str(VENV_PYTHON), str(Path(__file__).resolve())] + argv)
+        sys.exit("kicad-python is not installed; make the venv beside live.py as its docstring says")
     if argv[:1] == ["reload"] and len(argv) == 1:
         reload()
     elif argv[:1] == ["read"]:

@@ -15,5 +15,6 @@ hardware/kicad/~*.lck
 hardware/kicad/_autosave-*
 hardware/kicad/out/gerbers/
 
-# KiCad 10 local history (a nested git repo the editor keeps beside the project)
+# KiCad 10 local history (a nested git repo the editor keeps beside the project), and the venv for its IPC API (live.py)
 hardware/kicad/.history/
+hardware/kicad/.venv/
