@@ -67,12 +67,7 @@ def check(out):
     sch, pcb = out / FILES[0], out / FILES[1]
     problems = factory.gen.check_schematic(sch, stamp_netlist.NETS)
     rep = drc(out)
-    problems += [f"DRC {v['type']}: {v['description']} at {v['items'][0]['pos']}" for v in rep["violations"] if v["severity"] == "error"]
-    problems += ["open: " + " <-> ".join(i["description"] for i in v["items"]) for v in rep["unconnected_items"]]
-    problems += [f"parity {v['type']}: {v['description']}" for v in rep["schematic_parity"]]
+    problems += factory.gen.drc_problems(rep)
     problems += rules.check(stamp_board.build(), stamp_layout)
-    factory.gen._cli("sch", "erc", "--format", "report", "--severity-all", "-o", o / "erc.txt", sch)
-    factory.gen._cli("pcb", "drc", "--format", "report", "--schematic-parity", "--refill-zones", "--severity-all", "-o", o / "drc.txt", pcb)
-    for name in ("erc.txt", "drc.txt"):
-        factory.gen._undate(o / name, date=stamp_layout.TITLE["date"])
+    factory.gen.write_reports(o, sch, pcb, date=stamp_layout.TITLE["date"])
     return problems

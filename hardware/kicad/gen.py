@@ -113,6 +113,23 @@ def _undate(path, date=None):
     path.write_text(STAMP.sub(date, text), encoding="utf-8", errors="surrogateescape")
 
 
+def drc_problems(rep):
+    """The DRC report's errors, open connections and parity items as problem lines; a parity item fails at any severity
+    (KiCad rates them warnings)."""
+    problems = [f"DRC {v['type']}: {v['description']} at {v['items'][0]['pos']}" for v in rep["violations"] if v["severity"] == "error"]
+    problems += ["open: " + " <-> ".join(i["description"] for i in v["items"]) for v in rep["unconnected_items"]]
+    problems += [f"parity {v['type']}: {v['description']}" for v in rep["schematic_parity"]]
+    return problems
+
+
+def write_reports(o, sch, pcb, date=None):
+    """out/erc.txt and out/drc.txt at every severity, to read, with the run's time replaced by `date`."""
+    _cli("sch", "erc", "--format", "report", "--severity-all", "-o", o / "erc.txt", sch)
+    _cli("pcb", "drc", "--format", "report", "--schematic-parity", "--refill-zones", "--severity-all", "-o", o / "drc.txt", pcb)
+    _undate(o / "erc.txt", date)
+    _undate(o / "drc.txt", date)
+
+
 def check(out):
     """ERC errors, the sheet's nets against the derived netlist, DRC errors, open connections and schematic parity.
     Writes out/erc.txt and out/drc.txt (every severity, to read); returns the problems, empty when all is clean."""
@@ -122,13 +139,8 @@ def check(out):
     sch, pcb = out / "fan_controller.kicad_sch", out / "fan_controller.kicad_pcb"
     problems = check_schematic(sch)
     rep = board.drc(pcb, "all")                     # errors fail the build; a parity item does at any severity (KiCad rates them warnings)
-    problems += [f"DRC {v['type']}: {v['description']} at {v['items'][0]['pos']}" for v in rep["violations"] if v["severity"] == "error"]
-    problems += ["open: " + " <-> ".join(i["description"] for i in v["items"]) for v in rep["unconnected_items"]]
-    problems += [f"parity {v['type']}: {v['description']}" for v in rep["schematic_parity"]]
-    _cli("sch", "erc", "--format", "report", "--severity-all", "-o", o / "erc.txt", sch)
-    _cli("pcb", "drc", "--format", "report", "--schematic-parity", "--refill-zones", "--severity-all", "-o", o / "drc.txt", pcb)
-    _undate(o / "erc.txt")
-    _undate(o / "drc.txt")
+    problems += drc_problems(rep)
+    write_reports(o, sch, pcb)
     return problems
 
 
