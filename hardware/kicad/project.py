@@ -7,12 +7,12 @@ import ids
 RULES = dict(clearance=0.25, track=0.3, via=0.8, drill=0.4, edge=0.5, min_track=0.25)
 TRACK_WIDTHS = [0.3, 0.5, 1.5, 2.0]
 
-LIB_TABLE = '({kind}_lib_table\n\t(version 7)\n\t(lib (name "fan_controller") (type "KiCad") (uri "${{KIPRJMOD}}/{uri}") (options "") (descr "{descr}"))\n)\n'
+LIB_TABLE = '({kind}_lib_table\n\t(version 7)\n\t(lib (name "fan_controller") (type "KiCad") (uri "{uri}") (options "") (descr "{descr}"))\n)\n'
 
 
-def project_json(name):
-    r = RULES
-    return {
+def project_json(name, rules=None, track_widths=None, severities=None):
+    r = rules or RULES
+    pro = {
         "board": {
             "3dviewports": [],
             "design_settings": {
@@ -20,11 +20,11 @@ def project_json(name):
                              "copper_text_thickness": 0.3, "other_line_width": 0.15, "silk_line_width": 0.15, "silk_text_size_h": 1.0,
                              "silk_text_size_v": 1.0, "silk_text_thickness": 0.15},
                 "rules": {"min_clearance": r["clearance"], "min_connection": 0.0, "min_copper_edge_clearance": r["edge"],
-                          "min_hole_clearance": 0.25, "min_hole_to_hole": 0.25, "min_microvia_diameter": 0.2, "min_microvia_drill": 0.1,
+                          "min_hole_clearance": r.get("hole", 0.25), "min_hole_to_hole": 0.25, "min_microvia_diameter": 0.2, "min_microvia_drill": 0.1,
                           "min_resolved_spokes": 2, "min_silk_clearance": 0.0, "min_text_height": 0.8, "min_text_thickness": 0.08,
                           "min_through_hole_diameter": r["drill"], "min_track_width": r["min_track"], "min_via_annular_width": 0.15,
                           "min_via_diameter": r["via"], "solder_mask_to_copper_clearance": 0.0, "use_height_for_length_calcs": True},
-                "track_widths": [0.0] + TRACK_WIDTHS,
+                "track_widths": [0.0] + (track_widths or TRACK_WIDTHS),
                 "via_dimensions": [{"diameter": 0.0, "drill": 0.0}, {"diameter": r["via"], "drill": r["drill"]}],
             },
             "ipc2581": {"dist": "", "distpn": "", "internal_id": "", "mfg": "", "mpn": ""},
@@ -51,11 +51,14 @@ def project_json(name):
         "sheets": [[str(ids.ROOT), "Root"]],
         "text_variables": {},
     }
+    if severities:
+        pro["board"]["design_settings"]["rule_severities"] = severities
+    return pro
 
 
-def write_project(dir, name="fan_controller"):
+def write_project(dir, name="fan_controller", rules=None, track_widths=None, severities=None, lib_uri="${KIPRJMOD}"):
     dir = Path(dir)
     dir.mkdir(parents=True, exist_ok=True)
-    (dir / f"{name}.kicad_pro").write_text(json.dumps(project_json(name), indent=2) + "\n", encoding="utf-8")
-    (dir / "sym-lib-table").write_text(LIB_TABLE.format(kind="sym", uri="fan_controller.kicad_sym", descr="Mini-360 buck module symbol"), encoding="utf-8")
-    (dir / "fp-lib-table").write_text(LIB_TABLE.format(kind="fp", uri="fan_controller.pretty", descr="Mini-360 and radial polyfuse footprints"), encoding="utf-8")
+    (dir / f"{name}.kicad_pro").write_text(json.dumps(project_json(name, rules, track_widths, severities), indent=2) + "\n", encoding="utf-8")
+    (dir / "sym-lib-table").write_text(LIB_TABLE.format(kind="sym", uri=f"{lib_uri}/fan_controller.kicad_sym", descr="Mini-360 buck module symbol"), encoding="utf-8")
+    (dir / "fp-lib-table").write_text(LIB_TABLE.format(kind="fp", uri=f"{lib_uri}/fan_controller.pretty", descr="Mini-360 and radial polyfuse footprints"), encoding="utf-8")

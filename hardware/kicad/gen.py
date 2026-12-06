@@ -42,25 +42,26 @@ def field_positions(lib_id, place):
     return None, None, None
 
 
-def write_schematic(out=HERE / "fan_controller.kicad_sch"):
-    sch = Schematic(layout.TITLE)
-    for ref, part in netlist.PARTS.items():
-        place = layout.SCH_PARTS[ref]
+def write_schematic(out=HERE / "fan_controller.kicad_sch", parts=None, lay=None):
+    parts, lay = parts or netlist.PARTS, lay or layout
+    sch = Schematic(lay.TITLE)
+    for ref, part in parts.items():
+        place = lay.SCH_PARTS[ref]
         ref_at, value_at, justify = field_positions(part.lib_id, place)
         sch.add_part(part, place, value_at=value_at, ref_at=ref_at, justify=justify)
-    for net, at, rot in layout.SCH_POWER:
+    for net, at, rot in lay.SCH_POWER:
         sch.add_power(net, at, rot)
-    for at, rot in layout.SCH_FLAGS:
+    for at, rot in lay.SCH_FLAGS:
         sch.add_flag(at, rot)
-    for net, at, rot in layout.SCH_LABELS:
+    for net, at, rot in lay.SCH_LABELS:
         sch.add_label(net, at, rot)
-    for pts in layout.SCH_WIRES:
+    for pts in lay.SCH_WIRES:
         sch.add_wire(pts)
-    for at in layout.SCH_JUNCTIONS:
+    for at in lay.SCH_JUNCTIONS:
         sch.add_junction(at)
-    for s, at in layout.SCH_TEXT:
+    for s, at in lay.SCH_TEXT:
         sch.add_text(s, at)
-    for ref, part in netlist.PARTS.items():
+    for ref, part in parts.items():
         for number, net in part.pins.items():
             if net is None:
                 sch.add_no_connect(sch.pin(ref, number))
@@ -68,12 +69,13 @@ def write_schematic(out=HERE / "fan_controller.kicad_sch"):
     return out
 
 
-def check_schematic(path):
+def check_schematic(path, nets=None):
     """ERC errors and the difference between the sheet's nets and the derived netlist."""
     problems = [f"ERC {v['type']}: {v['description']} at {v.get('items', [{}])[0].get('pos')}" for v in erc(path)]
+    want = nets or netlist.NETS
     nets = exported_nets(path)
-    for net in sorted(set(nets) | set(netlist.NETS)):
-        a, b = nets.get(net, set()), netlist.NETS.get(net, set())
+    for net in sorted(set(nets) | set(want)):
+        a, b = nets.get(net, set()), want.get(net, set())
         if a != b:
             problems.append(f"net {net}: sheet has {sorted(a - b)} extra, misses {sorted(b - a)}")
     return problems
@@ -101,8 +103,8 @@ def _cli(*args):
                            + "\n".join(l for l in (r.stdout + r.stderr).splitlines() if not any(n in l for n in noise)))
 
 
-def _undate(path):
-    date = layout.TITLE["date"]
+def _undate(path, date=None):
+    date = date or layout.TITLE["date"]
     if path.suffix == ".pdf":
         pdf = PDF_STAMP.sub(("D:" + date.replace("-", ":") + ":00:00:00").encode(), path.read_bytes())    # same length: offsets hold
         path.write_bytes(pdf)
