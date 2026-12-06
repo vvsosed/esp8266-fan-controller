@@ -23,8 +23,8 @@ import stamp_layout
 HERE = Path(__file__).resolve().parent
 FREEROUTING = "freerouting"
 # One thread keeps a run repeatable; fan-out would put a via at almost every one-sided pad. Necks are drawn by hand, so
-# automatic neck-down, which is ON by default in 2.5.0 and thins whole nets, is switched off explicitly. via_costs 500
-# keeps wire links out of the result (see the commit that added it).
+# automatic neck-down, which is ON by default in 2.5.0 and 2.6.0 and thins whole nets, is switched off explicitly.
+# via_costs 500 keeps wire links out of the result (see the commit that added it).
 FLAGS = ["--router.max_threads=1", "--router.fanout.enabled=false", "--router.automatic_neckdown=false",
          "--gui.enabled=false", "--router.scoring.via_costs=500"]
 EDGE_BAND = 0.1         # mm: the band along the board edge. Freerouting keeps its 1.0 mm clearance from a keep-out (measured: bands of 1 mm and

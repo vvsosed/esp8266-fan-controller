@@ -172,12 +172,15 @@ the machine that prints. GitHub Actions runs this board's tests too, and they ne
 
 **To change it**: the circuit is the factory board's (`docs/board/data.py`, through `hardware/kicad/netlist.py`), so a
 change there reaches both boards, and every position and track of this board is in `hardware/stamp/stamp_layout.py`. The
-board is routed by hand. `autoroute.py` hands the board with only its hand-drawn routes to Freerouting 2.5.0 (its jar,
-run through a `freerouting` command on the path) and writes what Freerouting adds to `routes_auto.py`. It is for trying a
-new placement: on this board Freerouting adds nothing, because it reads the hand routes' exact 1.0 mm gaps as violations
-and won't route next to them. Opening `fan_controller_stamp.kicad_pcb` in KiCad shows the back-only pads on the front
-too, because KiCad's loader puts every plated pad on both sides when it reads a board; the stamps, the build sheet and
-the generator's own rule checks work on the board as the generator builds it, which has them on the back only.
+board is routed by hand. `autoroute.py` hands the board with only its hand-drawn routes to Freerouting 2.6.0 and writes
+what Freerouting adds to `routes_auto.py`. It runs a `freerouting` command on the path: KiCad's Freerouting plugin
+installs only the jar (`~/.local/share/kicad/10.0/3rdparty/plugins/app_freerouting_kicad-plugin/jar/`), so make it a
+two-line `freerouting` script in `~/.local/bin` that runs `exec java -jar <the jar> "$@"`, and change the jar's name in
+it when the plugin updates. It is for trying a new placement: on this board Freerouting adds nothing, because it reads
+the hand routes' exact 1.0 mm gaps as violations and won't route next to them. Opening `fan_controller_stamp.kicad_pcb`
+in KiCad shows the back-only pads on the front too, because KiCad's loader puts every plated pad on both sides when it
+reads a board; the stamps, the build sheet and the generator's own rule checks work on the board as the generator builds
+it, which has them on the back only.
 
 ---
 
