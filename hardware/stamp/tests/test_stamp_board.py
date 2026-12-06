@@ -8,6 +8,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import factory              # noqa: E402,F401  (first: puts hardware/kicad on the path)
 import pcbnew               # noqa: E402
+import rules                # noqa: E402
 import stamp_board          # noqa: E402
 import stamp_gen            # noqa: E402
 import stamp_layout         # noqa: E402
@@ -114,6 +115,26 @@ class BoardTest(unittest.TestCase):
         stamp_gen.write_files(out)
         pcbnew.SaveBoard(str(out / stamp_gen.FILES[1]), b)
         self.assertIn("items_not_allowed", [v["type"] for v in stamp_gen.drc(out)["violations"] if v["severity"] == "error"])
+
+
+class RoutedTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.out = Path(tempfile.mkdtemp())
+        stamp_gen.write_files(cls.out)
+        cls.problems = stamp_gen.check(cls.out)
+        cls.b = pcbnew.LoadBoard(str(cls.out / stamp_gen.FILES[1]))
+
+    def test_clean(self):
+        self.assertEqual(self.problems, [])
+
+    def test_link_count_is_the_recorded_ceiling(self):
+        self.assertEqual(rules.links(self.b, stamp_layout)[1], stamp_layout.LINK_CEILING)
+        self.assertGreaterEqual(stamp_layout.LINK_CEILING, 2)        # TX and RX cannot do without
+
+    def test_neck_limit_only_tightens(self):
+        self.assertLessEqual(stamp_layout.NECK_MAX, 15.0)
+        self.assertLessEqual(rules.necks(self.b, stamp_layout)[1]["longest"], stamp_layout.NECK_MAX)
 
 
 if __name__ == "__main__":

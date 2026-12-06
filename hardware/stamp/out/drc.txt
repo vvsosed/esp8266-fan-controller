@@ -1,0 +1,55 @@
+** Drc report for fan_controller_stamp.kicad_pcb **
+** Created on 2026-12-05 **
+** Report includes: Errors, Warnings, Exclusions **
+
+** Found 9 DRC violations **
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(88.0000 mm, 36.2850 mm): Reference field of J8
+    @(86.6200 mm, 36.4600 mm): Segment of J6 on F.Silkscreen
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(86.6200 mm, 16.4600 mm): Segment of J1 on F.Silkscreen
+    @(90.2500 mm, 16.8550 mm): Reference field of SW2
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(90.2500 mm, 16.8550 mm): Reference field of SW2
+    @(89.3800 mm, 11.2700 mm): Segment of J1 on F.Silkscreen
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(51.8700 mm, 26.3700 mm): Segment of C1 on F.Silkscreen
+    @(49.5000 mm, 26.6050 mm): Reference field of U2
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(24.9600 mm, 48.3700 mm): Segment of R6 on F.Silkscreen
+    @(20.0000 mm, 48.3550 mm): Reference field of R3
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(15.5400 mm, 58.4550 mm): Reference field of Q3
+    @(12.5400 mm, 58.3700 mm): Segment of R12 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(0.0000 mm, 0.0000 mm): Rectangle on Edge.Cuts
+    @(41.8800 mm, 3.5000 mm): Segment of U1 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(0.0000 mm, 0.0000 mm): Rectangle on Edge.Cuts
+    @(58.1200 mm, -4.1200 mm): Segment of U1 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(0.0000 mm, 0.0000 mm): Rectangle on Edge.Cuts
+    @(25.0000 mm, 0.5050 mm): Reference field of R1
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+    - Footprint doesn't match copy in library
+
+** End of Report **

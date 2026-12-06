@@ -1,0 +1,5 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "fan_controller") (type "KiCad") (uri "${KIPRJMOD}/../kicad/fan_controller.pretty") (options "") (descr "Mini-360 and radial polyfuse footprints"))
+	(lib (name "stamp") (type "KiCad") (uri "${KIPRJMOD}/stamp.pretty") (options "") (descr "ESP-12F without its flash pads"))
+)

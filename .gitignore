@@ -2,6 +2,8 @@ build/
 out/
 # ...except the KiCad fab files, which are committed (their Gerber folder below is not: the zip is)
 !hardware/kicad/out/
+!hardware/stamp/out/
+hardware/stamp/out/stl/
 sketch.yaml
 git_hash.h
 __pycache__/
@@ -11,6 +13,7 @@ docs/board/*.svg
 hardware/kicad/*-backups/
 hardware/kicad/fp-info-cache
 hardware/kicad/*.kicad_prl
+hardware/stamp/*.kicad_prl
 hardware/kicad/~*.lck
 hardware/kicad/_autosave-*
 hardware/kicad/out/gerbers/
