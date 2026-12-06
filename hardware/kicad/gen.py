@@ -122,12 +122,36 @@ def drc_problems(rep):
     return problems
 
 
+def sort_violations(report):
+    """A DRC report with its violations listed by kind, each kind in KiCad's own order. Builds of the same KiCad run the
+    tests in different orders (the desk's package and the CI image list silk_overlap and silk_edge_clearance the other
+    way round), so the report's order would depend on the machine."""
+    lines = report.splitlines(keepends=True)
+    try:
+        start = next(i for i, l in enumerate(lines) if l.startswith("** Found ") and l.rstrip().endswith(" DRC violations **")) + 1
+    except StopIteration:
+        return report
+    end = start
+    while end < len(lines) and lines[end].strip():
+        end += 1
+    blocks = []
+    for l in lines[start:end]:
+        if l.startswith("[") or not blocks:
+            blocks.append([])
+        blocks[-1].append(l)
+    blocks.sort(key=lambda b: b[0].split("]", 1)[0])           # stable: a kind keeps KiCad's order
+    return "".join(lines[:start] + [l for b in blocks for l in b] + lines[end:])
+
+
 def write_reports(o, sch, pcb, date=None):
-    """out/erc.txt and out/drc.txt at every severity, to read, with the run's time replaced by `date`."""
+    """out/erc.txt and out/drc.txt at every severity, to read, with the run's time replaced by `date` and the DRC
+    violations sorted by kind (`sort_violations`)."""
     _cli("sch", "erc", "--format", "report", "--severity-all", "-o", o / "erc.txt", sch)
     _cli("pcb", "drc", "--format", "report", "--schematic-parity", "--refill-zones", "--severity-all", "-o", o / "drc.txt", pcb)
     _undate(o / "erc.txt", date)
     _undate(o / "drc.txt", date)
+    drc = o / "drc.txt"
+    drc.write_text(sort_violations(drc.read_text(encoding="utf-8")), encoding="utf-8")
 
 
 def check(out):
