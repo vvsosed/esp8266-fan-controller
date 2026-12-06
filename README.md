@@ -42,7 +42,8 @@ fan_controller/
 │   ├── esp8266-fan-controller-research.md   # hardware design, wiring, parts list
 │   └── board/           # perfboard placement plan for a bare ESP-12F: `python3 page.py` regenerates board.html
 ├── hardware/
-│   └── kicad/           # KiCad 10 project, generated: schematic, two-layer PCB, fab files in out/ (`python3 gen.py`)
+│   ├── kicad/           # KiCad 10 project, generated: schematic, two-layer PCB, fab files in out/ (`python3 gen.py`)
+│   └── stamp/           # the same circuit as a home-made board, stamps and build sheet in out/ (`python3 stamp_gen.py`)
 ├── mqtt-broker/         # throwaway Mosquitto in Docker for testing MQTT (Dockerfile + entrypoint.sh)
 └── build/               # only if you export binaries (-e); not committed
 ```
@@ -92,6 +93,87 @@ position, track and label in `hardware/kicad/layout.py`. `python3 hardware/kicad
 and DRC and rewrites `out/` (`--quick` skips the exports); it needs KiCad 10 with its Python module and `kicad-cli` on the
 path. `python3 -m unittest discover -s hardware/kicad/tests` runs the checks. Open `hardware/kicad/fan_controller.kicad_pro`
 in KiCad to look around, but don't edit the generated files: the next run overwrites them.
+
+---
+
+## Home-made board
+
+`hardware/stamp/` lays out the same circuit a second time, for a board made at home: two stamps printed on an FDM printer
+put etch resist on a two-sided copper-clad blank, which is then etched, drilled by hand and soldered. The factory board
+above can't be made that way: its 0.3 mm tracks and 0.25 mm gaps are far too fine for a printed stamp, and the fab plates
+its vias and hole walls. So this board is 100 × 70 mm and keeps coarse rules:
+
+- at least 1.0 mm between copper of different nets, and between copper and the board edge;
+- tracks 2.0 mm wide, except a short neck where a track leaves a pad narrower than that (the longest is 13.3 mm);
+- no copper narrower than 1.0 mm (the ESP-12F's 1 mm edge pads, 1 mm apart, are the finest feature);
+- no plating, so every connection between the two sides is one you solder: two wire links (TX and RX), and the part legs
+  that carry a track on the front, which get solder on both sides. Parts that sit flush on the board (the headers, fan
+  connectors, terminal block, buttons and the Mini-360) can only be soldered from the back, so their pads have copper on
+  the back only, as does the pad under each standing part's body (D2's cathode, R3's pin 1);
+- no ground pour, solder mask or silkscreen. The mounting holes are plain, with no copper within 3.5 mm of their centres,
+  so a screw head touches nothing.
+
+The six pads on the ESP-12F's bottom edge (its own flash pins, unused) get no copper: they are 0.86 mm from the side pads,
+and ink bridging them would short the flash. The module sits 3 mm lower than on the factory board: about 4 mm of it
+overhangs the top edge, and the rest of its antenna keep-out is bare board.
+
+What you build from is in `hardware/stamp/out/`, committed:
+
+- `build.txt`, the build sheet: the drill table, the wire links, the legs to solder on both sides, every connector's pins
+  in order and each fan header's lock-wall side, what to mount raised. Positions are in mm from the board's top-left
+  corner, seen from the front;
+- `drill-map.svg`, a 1:1 drilling template, seen from the front; `drill.drl`, the same holes as an Excellon drill file;
+- `assembly.svg`, every part's outline and reference, seen from the front;
+- `copper.scad`, both sides' copper, which the stamp model `hardware/stamp/stamp.scad` reads.
+
+The parts are the factory board's: `hardware/kicad/out/bom.csv`.
+
+```bash
+python3 hardware/stamp/stamp_gen.py          # regenerate the project, run the checks, rewrite out/ (--quick skips the exports)
+python3 hardware/stamp/stamp_gen.py --stl    # the same, then both stamp models into out/stl/ (needs OpenSCAD; about 20 s more)
+python3 -m unittest discover -s hardware/stamp/tests
+python3 hardware/stamp/autoroute.py          # desk tool, needs Freerouting: see "To change it" below
+```
+
+Like `gen.py`, these need KiCad 10 with its Python module and `kicad-cli`. The STL files are not committed: build them on
+the machine that prints. GitHub Actions runs this board's tests too, and they need neither OpenSCAD nor Freerouting.
+
+**Making it**, in this order:
+
+1. **Print both stamps**, `out/stl/stamp-front.stl` and `stamp-back.stl`, as they lie: base on the bed, relief up. The
+   parameters at the top of `stamp.scad` set the relief (1.5 mm), the base (3 mm), the guide holes (3.2 mm) and the cut
+   corner (5 mm); `grow` moves every copper outline out (negative: in) to make up for ink that spreads, and stops at
+   ±0.25 mm, past which the 1 mm gaps or pads would close. Rerun `--stl` after changing one. FRONT or BACK is engraved
+   under each base. The front stamp carries the front copper mirrored, so it prints the right way round.
+2. **Drill the four mounting holes** in a 100 × 70 mm blank first: 3.2 mm, centred 4 mm in from both edges at each
+   corner. Pick a side as the front and mark its top-left corner, on both sides of the blank.
+3. **Stamp each side**: line the stamp up with M3 screws through the blank's holes and the stamp's guide holes, its cut
+   corner over the marked corner. Both stamps go on that way, the back one with the blank turned over.
+4. **Etch**, and clean off the resist.
+5. **Drill the rest** from `out/drill-map.svg`: print it at actual size (100 %, not "fit to page"), check that its scale
+   bar measures 50 mm, tape it over the front copper (it is drawn as seen from the front) lined up on the mounting holes,
+   centre-punch each cross through the paper, then drill. The map draws each hole at its size, and its legend and
+   `build.txt` list the sizes.
+6. **Solder the wire links**: a piece of wire through each link hole, soldered on both sides. `build.txt` lists them.
+7. **Solder the parts**, the ESP-12F last. Every leg in `build.txt`'s "Solder on both sides" list needs solder on the
+   front as well as the back: with no plating, the front joint is all that connects its front track to the part. Parts
+   that sit flush are soldered on the back only.
+   - With no silkscreen, `build.txt` is where you learn which way a connector goes. The fan headers run J5, J4, J3 from
+     left to right along the bottom edge (fans 3, 2, 1), and J3 and J5 are turned round from J4, so follow the sheet's
+     wall side for each. Before soldering them, check where pin 1 sits relative to the wall on the headers you bought.
+   - The flow meter header J7 is turned round from the factory board: pin 1 (+12 V) is the lowest. The sensor headers J6
+     and J8 sit side by side the same way up, so a sensor plugs into either the same way.
+   - The Mini-360 (U2) has bare ground track under its body on the front: mount it raised, or put insulation under it.
+     Set it to 3.3 V before it goes in.
+
+**To change it**: the circuit is the factory board's (`docs/board/data.py`, through `hardware/kicad/netlist.py`), so a
+change there reaches both boards, and every position and track of this board is in `hardware/stamp/stamp_layout.py`. The
+board is routed by hand. `autoroute.py` hands the board with only its hand-drawn routes to Freerouting 2.5.0 (its jar,
+run through a `freerouting` command on the path) and writes what Freerouting adds to `routes_auto.py`. It is for trying a
+new placement: on this board Freerouting adds nothing, because it reads the hand routes' exact 1.0 mm gaps as violations
+and won't route next to them. Opening `fan_controller_stamp.kicad_pcb` in KiCad shows the back-only pads on the front
+too, because KiCad's loader puts every plated pad on both sides when it reads a board; the stamps, the build sheet and
+the generator's own rule checks work on the board as the generator builds it, which has them on the back only.
 
 ---
 
@@ -532,6 +614,8 @@ arduino-cli version
 build/
 out/
 !hardware/kicad/out/
+!hardware/stamp/out/
+hardware/stamp/out/stl/
 sketch.yaml
 git_hash.h
 ```
@@ -543,7 +627,8 @@ or passes `-b $FQBN` and `-p $PORT` explicitly.
 `git_hash.h` is ignored because `./build.sh` regenerates it on every build, and a commit can't contain its own hash.
 
 `hardware/kicad/out/` is kept, so the fab files can be ordered from a checkout, except `out/gerbers/`, which `gen.py` zips into the
-committed `out/gerbers.zip`. KiCad's own backups, caches and lock files are ignored too.
+committed `out/gerbers.zip`. `hardware/stamp/out/` is kept too, except `out/stl/`: the stamp models are large, and
+`stamp_gen.py --stl` builds them on request. KiCad's own backups, caches and lock files are ignored in both projects.
 
 ## License
 
