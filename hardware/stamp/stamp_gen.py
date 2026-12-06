@@ -7,6 +7,7 @@ own `stamp` library here.
 from pathlib import Path
 
 import factory
+import stamp_board
 import stamp_layout
 import stamp_netlist
 
@@ -35,3 +36,21 @@ def write_project(out):
 
 def write_schematic(out):
     return factory.gen.write_schematic(Path(out) / FILES[0], parts=stamp_netlist.PARTS, lay=stamp_layout)
+
+
+def write_board(out):
+    path = Path(out) / FILES[1]
+    factory.board.save(stamp_board.build(), path)
+    return path
+
+
+def write_files(out):
+    """The project, the schematic and the board, into `out`."""
+    write_project(out)
+    write_schematic(out)
+    write_board(out)
+
+
+def drc(out):
+    """kicad-cli's rule check of the board in `out`, at every severity, with the schematic parity."""
+    return factory.board.drc(Path(out) / FILES[1], "all")
