@@ -47,6 +47,25 @@ class AutorouteTest(unittest.TestCase):
         self.assertEqual(ns["VIAS"], [("A", (20.0, 10.0))])
         self.assertEqual(s, autoroute.text(list(reversed(routes)), [("A", (20.0, 10.0))]))
 
+    def test_edge_band_covers_the_edge_on_both_layers(self):
+        b = empty()
+        for a, c in (((0, 0), (40, 0)), ((40, 0), (40, 30)), ((40, 30), (0, 30)), ((0, 30), (0, 0))):
+            seg = pcbnew.PCB_SHAPE(b)
+            seg.SetShape(pcbnew.SHAPE_T_SEGMENT)
+            seg.SetLayer(pcbnew.Edge_Cuts)
+            seg.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(a[0]), pcbnew.FromMM(a[1])))
+            seg.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(c[0]), pcbnew.FromMM(c[1])))
+            b.Add(seg)
+        areas = autoroute.edge_band(b, 0.5)
+        self.assertGreaterEqual(len(areas), 4)
+        for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
+            self.assertTrue(all(z.IsOnLayer(layer) and z.GetIsRuleArea() and z.GetDoNotAllowTracks() and z.GetDoNotAllowVias()
+                                for z in areas))
+        for x, y in ((0.2, 15), (39.8, 15), (20, 0.2), (20, 29.8)):
+            p = pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y))
+            self.assertTrue(any(z.Outline().Contains(p) for z in areas), (x, y))
+        self.assertFalse(any(z.Outline().Contains(pcbnew.VECTOR2I(pcbnew.FromMM(20), pcbnew.FromMM(15))) for z in areas))
+
     def test_missing_freerouting_is_one_line_and_exit_2(self):
         """Review Focus 3."""
         with mock.patch("shutil.which", return_value=None), contextlib.redirect_stdout(io.StringIO()) as out:

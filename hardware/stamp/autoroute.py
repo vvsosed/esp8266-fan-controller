@@ -22,9 +22,13 @@ import stamp_layout
 
 HERE = Path(__file__).resolve().parent
 FREEROUTING = "freerouting"
-# via_costs 500: the default gave 4 wire links on the first draft, 500 gave none. One thread keeps a run repeatable; fan-out would put a via at almost every one-sided pad. Necks are drawn by hand,
-# so Freerouting's automatic neck-down (which thins whole nets) stays off.
-FLAGS = ["--router.max_threads=1", "--router.fanout.enabled=false", "--gui.enabled=false", "--router.scoring.via_costs=500"]
+# One thread keeps a run repeatable; fan-out would put a via at almost every one-sided pad. Necks are drawn by hand, so
+# automatic neck-down, which is ON by default in 2.5.0 and thins whole nets, is switched off explicitly. via_costs 500
+# keeps wire links out of the result (see the commit that added it).
+FLAGS = ["--router.max_threads=1", "--router.fanout.enabled=false", "--router.automatic_neckdown=false",
+         "--gui.enabled=false", "--router.scoring.via_costs=500"]
+EDGE_BAND = 0.1         # mm: the band along the board edge. Freerouting keeps its 1.0 mm clearance from a keep-out (measured: bands of 1 mm and
+#                         up push copper out to 6.3 mm, 0.5 mm and below leave it 1.8 mm from the edge), so a thin band gives GAP.
 NOT_FOUND = "Freerouting not found: install it or put it on the PATH"
 HEADER = '"""Freerouting\'s routes for the home-made board, in stamp_layout\'s format: written by autoroute.py, never by hand."""\n'
 
@@ -91,6 +95,34 @@ def _lock(board):
         board.Tracks()[i].Cast().SetLocked(True)
 
 
+def edge_band(board, width):
+    """Rule areas along the board's edge, `width` mm wide, on both copper layers, with no tracks and no vias: the DSN
+    carries no copper-to-edge rule, so Freerouting would otherwise route right up to the edge. Only the board handed to
+    Freerouting gets them, never the generated one: there KiCad's own edge rule applies. Returns the areas."""
+    box = board.GetBoardEdgesBoundingBox()
+    w = pcbnew.FromMM(width)
+    l, t, r, bt = box.GetLeft(), box.GetTop(), box.GetRight(), box.GetBottom()
+    strips = [(l, t, r, t + w), (l, bt - w, r, bt), (l, t, l + w, bt), (r - w, t, r, bt)]
+    areas = []
+    for k, (x1, y1, x2, y2) in enumerate(strips):
+        z = pcbnew.ZONE(board)
+        z.SetIsRuleArea(True)
+        z.SetDoNotAllowTracks(True)
+        z.SetDoNotAllowVias(True)
+        z.SetDoNotAllowPads(False)
+        z.SetDoNotAllowFootprints(False)
+        z.SetDoNotAllowZoneFills(False)
+        z.SetLayerSet(pcbnew.LSET.AllCuMask(2))
+        z.SetZoneName(f"edge {k}")
+        o = z.Outline()
+        o.NewOutline()
+        for x, y in ((x1, y1), (x2, y1), (x2, y2), (x1, y2)):
+            o.Append(int(x), int(y))
+        board.Add(z)
+        areas.append(z)
+    return areas
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--passes", type=int, default=100, help="Freerouting's pass limit")
@@ -101,6 +133,7 @@ def main(argv=None):
     fixed = stamp_board.build(routed=False)
     b = stamp_board.build(routed=False)
     _lock(b)
+    edge_band(b, EDGE_BAND)
     with tempfile.TemporaryDirectory() as tmp:
         dsn, ses = Path(tmp) / "board.dsn", Path(tmp) / "board.ses"
         if not pcbnew.ExportSpecctraDSN(b, str(dsn)):
