@@ -1,20 +1,29 @@
 build/
 out/
-# ...except the KiCad fab files, which are committed (their Gerber folder below is not: the zip is)
+# ...except the two KiCad projects' outputs, which are committed: not the factory board's Gerber folder (below: the zip is
+# committed), nor the home-made board's stamp models (stamp_gen.py --stl builds them on the desk)
 !hardware/kicad/out/
+!hardware/stamp/out/
+hardware/stamp/out/stl/
 sketch.yaml
 git_hash.h
 __pycache__/
 docs/board/*.svg
 
-# KiCad: editor backups, caches, locks; the Gerber folder is zipped into out/gerbers.zip
+# KiCad: editor backups, caches, locks, in both projects; the Gerber folder is zipped into out/gerbers.zip
 hardware/kicad/*-backups/
 hardware/kicad/fp-info-cache
 hardware/kicad/*.kicad_prl
 hardware/kicad/~*.lck
 hardware/kicad/_autosave-*
 hardware/kicad/out/gerbers/
+hardware/stamp/*-backups/
+hardware/stamp/fp-info-cache
+hardware/stamp/*.kicad_prl
+hardware/stamp/~*.lck
+hardware/stamp/_autosave-*
 
 # KiCad 10 local history (a nested git repo the editor keeps beside the project), and the venv for its IPC API (live.py)
 hardware/kicad/.history/
+hardware/stamp/.history/
 hardware/kicad/.venv/

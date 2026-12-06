@@ -243,6 +243,7 @@ power("GND", 212, 132)
 
 # -- Mounting holes -----------------------------------------------------------------
 text("Mounting", 174, 114)
+_wires, _junctions = len(SCH_WIRES), len(SCH_JUNCTIONS)
 for i, x in enumerate((176, 182, 188, 194), 1):
     part(f"H{i}", x, 122)                      # pad pin at (x, 124)
     wire((x, 124), (x, 126))
@@ -252,6 +253,9 @@ junction(188, 126)
 junction(190, 126)
 power("GND", 182, 126)
 flag(190, 126, 180)
+HOLE_WIRES = SCH_WIRES[_wires:]            # what a board with plain holes has to carry over, with HOLE_GND
+HOLE_JUNCTIONS = SCH_JUNCTIONS[_junctions:]
+HOLE_GND = (g(182, 126), g(190, 126))      # the GND symbol and the power flag
 
 # ---------------------------------------------------------------- PCB
 # Millimetres, origin at the board's top-left corner, y down. Rotations are KiCad's: degrees

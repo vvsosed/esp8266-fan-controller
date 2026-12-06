@@ -42,25 +42,26 @@ def field_positions(lib_id, place):
     return None, None, None
 
 
-def write_schematic(out=HERE / "fan_controller.kicad_sch"):
-    sch = Schematic(layout.TITLE)
-    for ref, part in netlist.PARTS.items():
-        place = layout.SCH_PARTS[ref]
+def write_schematic(out=HERE / "fan_controller.kicad_sch", parts=None, lay=None):
+    parts, lay = parts or netlist.PARTS, lay or layout
+    sch = Schematic(lay.TITLE)
+    for ref, part in parts.items():
+        place = lay.SCH_PARTS[ref]
         ref_at, value_at, justify = field_positions(part.lib_id, place)
         sch.add_part(part, place, value_at=value_at, ref_at=ref_at, justify=justify)
-    for net, at, rot in layout.SCH_POWER:
+    for net, at, rot in lay.SCH_POWER:
         sch.add_power(net, at, rot)
-    for at, rot in layout.SCH_FLAGS:
+    for at, rot in lay.SCH_FLAGS:
         sch.add_flag(at, rot)
-    for net, at, rot in layout.SCH_LABELS:
+    for net, at, rot in lay.SCH_LABELS:
         sch.add_label(net, at, rot)
-    for pts in layout.SCH_WIRES:
+    for pts in lay.SCH_WIRES:
         sch.add_wire(pts)
-    for at in layout.SCH_JUNCTIONS:
+    for at in lay.SCH_JUNCTIONS:
         sch.add_junction(at)
-    for s, at in layout.SCH_TEXT:
+    for s, at in lay.SCH_TEXT:
         sch.add_text(s, at)
-    for ref, part in netlist.PARTS.items():
+    for ref, part in parts.items():
         for number, net in part.pins.items():
             if net is None:
                 sch.add_no_connect(sch.pin(ref, number))
@@ -68,12 +69,13 @@ def write_schematic(out=HERE / "fan_controller.kicad_sch"):
     return out
 
 
-def check_schematic(path):
+def check_schematic(path, nets=None):
     """ERC errors and the difference between the sheet's nets and the derived netlist."""
     problems = [f"ERC {v['type']}: {v['description']} at {v.get('items', [{}])[0].get('pos')}" for v in erc(path)]
+    want = nets or netlist.NETS
     nets = exported_nets(path)
-    for net in sorted(set(nets) | set(netlist.NETS)):
-        a, b = nets.get(net, set()), netlist.NETS.get(net, set())
+    for net in sorted(set(nets) | set(want)):
+        a, b = nets.get(net, set()), want.get(net, set())
         if a != b:
             problems.append(f"net {net}: sheet has {sorted(a - b)} extra, misses {sorted(b - a)}")
     return problems
@@ -101,14 +103,55 @@ def _cli(*args):
                            + "\n".join(l for l in (r.stdout + r.stderr).splitlines() if not any(n in l for n in noise)))
 
 
-def _undate(path):
-    date = layout.TITLE["date"]
+def _undate(path, date=None):
+    date = date or layout.TITLE["date"]
     if path.suffix == ".pdf":
         pdf = PDF_STAMP.sub(("D:" + date.replace("-", ":") + ":00:00:00").encode(), path.read_bytes())    # same length: offsets hold
         path.write_bytes(pdf)
         return
     text = path.read_text(encoding="utf-8", errors="surrogateescape")
     path.write_text(STAMP.sub(date, text), encoding="utf-8", errors="surrogateescape")
+
+
+def drc_problems(rep):
+    """The DRC report's errors, open connections and parity items as problem lines; a parity item fails at any severity
+    (KiCad rates them warnings)."""
+    problems = [f"DRC {v['type']}: {v['description']} at {v['items'][0]['pos']}" for v in rep["violations"] if v["severity"] == "error"]
+    problems += ["open: " + " <-> ".join(i["description"] for i in v["items"]) for v in rep["unconnected_items"]]
+    problems += [f"parity {v['type']}: {v['description']}" for v in rep["schematic_parity"]]
+    return problems
+
+
+def sort_violations(report):
+    """A DRC report with its violations listed by kind, each kind in KiCad's own order. Builds of the same KiCad run the
+    tests in different orders (the desk's package and the CI image list silk_overlap and silk_edge_clearance the other
+    way round), so the report's order would depend on the machine."""
+    lines = report.splitlines(keepends=True)
+    try:
+        start = next(i for i, l in enumerate(lines) if l.startswith("** Found ") and l.rstrip().endswith(" DRC violations **")) + 1
+    except StopIteration:
+        return report
+    end = start
+    while end < len(lines) and lines[end].strip():
+        end += 1
+    blocks = []
+    for l in lines[start:end]:
+        if l.startswith("[") or not blocks:
+            blocks.append([])
+        blocks[-1].append(l)
+    blocks.sort(key=lambda b: b[0].split("]", 1)[0])           # stable: a kind keeps KiCad's order
+    return "".join(lines[:start] + [l for b in blocks for l in b] + lines[end:])
+
+
+def write_reports(o, sch, pcb, date=None):
+    """out/erc.txt and out/drc.txt at every severity, to read, with the run's time replaced by `date` and the DRC
+    violations sorted by kind (`sort_violations`)."""
+    _cli("sch", "erc", "--format", "report", "--severity-all", "-o", o / "erc.txt", sch)
+    _cli("pcb", "drc", "--format", "report", "--schematic-parity", "--refill-zones", "--severity-all", "-o", o / "drc.txt", pcb)
+    _undate(o / "erc.txt", date)
+    _undate(o / "drc.txt", date)
+    drc = o / "drc.txt"
+    drc.write_text(sort_violations(drc.read_text(encoding="utf-8")), encoding="utf-8")
 
 
 def check(out):
@@ -120,13 +163,8 @@ def check(out):
     sch, pcb = out / "fan_controller.kicad_sch", out / "fan_controller.kicad_pcb"
     problems = check_schematic(sch)
     rep = board.drc(pcb, "all")                     # errors fail the build; a parity item does at any severity (KiCad rates them warnings)
-    problems += [f"DRC {v['type']}: {v['description']} at {v['items'][0]['pos']}" for v in rep["violations"] if v["severity"] == "error"]
-    problems += ["open: " + " <-> ".join(i["description"] for i in v["items"]) for v in rep["unconnected_items"]]
-    problems += [f"parity {v['type']}: {v['description']}" for v in rep["schematic_parity"]]
-    _cli("sch", "erc", "--format", "report", "--severity-all", "-o", o / "erc.txt", sch)
-    _cli("pcb", "drc", "--format", "report", "--schematic-parity", "--refill-zones", "--severity-all", "-o", o / "drc.txt", pcb)
-    _undate(o / "erc.txt")
-    _undate(o / "drc.txt")
+    problems += drc_problems(rep)
+    write_reports(o, sch, pcb)
     return problems
 
 

@@ -2,6 +2,7 @@
 """Regenerate into a temporary directory and say how each committed file differs from what gen.py writes today.
 
     python3 diffout.py          (the CI job runs it when test_gen finds a stale file, so the log shows the why)
+    python3 diffout.py stamp    the same for the home-made board in hardware/stamp, against what stamp_gen.py writes
 
 Text files get a unified diff, the Gerber zip a diff per member (Gerber and Excellon are text too), binaries their
 sizes and the first differing offset. Under CI (GitHub sets CI=true) the renders are left out, as test_gen leaves them out
@@ -43,27 +44,40 @@ def zip_diff(name, a, b):
             text_diff(n, x, y, 20)
 
 
-def main():
+def project(which):
+    """(directory, write_all, project file names) of the factory board, or of the home-made one for "stamp"."""
+    if which == "stamp":
+        stamp = HERE.parent / "stamp"
+        sys.path.insert(0, str(stamp))
+        import stamp_gen
+        return stamp, stamp_gen.write_all, stamp_gen.FILES
+    return HERE, gen.write_all, ("fan_controller.kicad_sch", "fan_controller.kicad_pcb", "fan_controller.kicad_pro")
+
+
+def main(argv):
+    if argv not in ([], ["stamp"]):
+        sys.exit("usage: diffout.py [stamp]")
+    here, write_all, names = project(argv[0] if argv else "factory")
     fresh = Path(tempfile.mkdtemp())
-    gen.write_all(fresh)
-    files = [Path(n) for n in ("fan_controller.kicad_sch", "fan_controller.kicad_pcb", "fan_controller.kicad_pro")]
+    write_all(fresh)
+    files = [Path(n) for n in names]
     files += sorted(p.relative_to(fresh) for p in (fresh / "out").iterdir() if p.is_file())
     same = True
     for rel in files:
         if rel.suffix == ".png" and os.environ.get("CI") == "true":
             continue
-        if not (HERE / rel).is_file():
+        if not (here / rel).is_file():
             same = False
             print(f"== {rel}: not committed")
             continue
-        a, b = (HERE / rel).read_bytes(), (fresh / rel).read_bytes()
+        a, b = (here / rel).read_bytes(), (fresh / rel).read_bytes()
         if a == b:
             continue
         same = False
         print(f"== {rel}")
         if rel.suffix == ".zip":
             zip_diff(str(rel), a, b)
-        elif rel.suffix in (".txt", ".csv", ".svg", ".kicad_sch", ".kicad_pcb", ".kicad_pro"):
+        elif rel.suffix in (".txt", ".csv", ".svg", ".drl", ".scad", ".kicad_sch", ".kicad_pcb", ".kicad_pro"):
             text_diff(str(rel), a, b)
         else:
             binary_diff(str(rel), a, b)
@@ -72,4 +86,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

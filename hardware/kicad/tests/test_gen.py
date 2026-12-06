@@ -51,5 +51,28 @@ class GenTest(unittest.TestCase):
         self.assertIn("MF-R250", (out / "bom.csv").read_text())
 
 
+class ReportOrderTest(unittest.TestCase):
+    """Builds of the same KiCad run the DRC tests in different orders (the desk's package lists silk_overlap first, the CI
+    image silk_edge_clearance), so drc.txt lists its violations by kind, each kind in KiCad's own order."""
+    HEAD = "** Drc report for b.kicad_pcb **\n\n** Found 4 DRC violations **\n"
+    TAIL = "\n** Found 0 unconnected pads **\n\n** Found 0 Footprint errors **\n"
+
+    @staticmethod
+    def block(kind, at):
+        return f"[{kind}]: text\n    Rule: board setup constraints silk; warning\n    @({at}): item\n"
+
+    def test_sorted_by_kind_keeping_kicads_order_within_a_kind(self):
+        b = self.block
+        given = self.HEAD + b("silk_overlap", 1) + b("silk_edge_clearance", 2) + b("silk_overlap", 3) + b("clearance", 4) + self.TAIL
+        want = self.HEAD + b("clearance", 4) + b("silk_edge_clearance", 2) + b("silk_overlap", 1) + b("silk_overlap", 3) + self.TAIL
+        self.assertEqual(gen.sort_violations(given), want)
+
+    def test_one_kind_or_none_left_alone(self):
+        one = self.HEAD + self.block("silk_edge_clearance", 2) + self.block("silk_edge_clearance", 1) + self.TAIL
+        none = "** Found 0 DRC violations **\n" + self.TAIL
+        self.assertEqual(gen.sort_violations(one), one)
+        self.assertEqual(gen.sort_violations(none), none)
+
+
 if __name__ == "__main__":
     unittest.main()

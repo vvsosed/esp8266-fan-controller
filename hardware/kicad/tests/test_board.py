@@ -1,6 +1,7 @@
 import pathlib
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 
@@ -25,6 +26,13 @@ class BoardTest(unittest.TestCase):
         gen.write_all(cls.dir, quick=True)
         cls.board = pcbnew.LoadBoard(str(cls.dir / "fan_controller.kicad_pcb"))
         cls.fps = {fp.GetReference(): fp for fp in cls.board.GetFootprints()}
+
+    def test_a_layout_can_switch_the_zones_off(self):
+        lay = types.SimpleNamespace(**{k: v for k, v in vars(layout).items() if not k.startswith("__")})
+        lay.ZONES = False
+        b = board.build(netlist.PARTS, netlist.NETS, lay, sheet="other.kicad_sch")
+        self.assertEqual(len(b.Zones()), 0)
+        self.assertEqual(b.FindFootprintByReference("R1").GetSheetfile(), "other.kicad_sch")
 
     def test_outline_and_holes(self):
         drawings = self.board.Drawings()                      # indexed: this SWIG build's iterator is broken

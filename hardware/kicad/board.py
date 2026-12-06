@@ -11,6 +11,7 @@ import schematic
 
 FOOTPRINT_DIR = Path("/usr/share/kicad/footprints")
 PROJECT_FP = Path(__file__).resolve().parent / "fan_controller.pretty"
+LIBRARIES = {"fan_controller": PROJECT_FP}     # nickname -> footprint library; any other nickname is a stock one
 KICAD_CLI, CLI_ENV = schematic.KICAD_CLI, schematic.CLI_ENV     # one definition: every kicad-cli call runs in the C locale
 SHEET = "fan_controller.kicad_sch"
 
@@ -25,17 +26,17 @@ def at(x, y):
 
 def load_footprint(lib_fp):
     lib, name = lib_fp.split(":")
-    d = PROJECT_FP if lib == "fan_controller" else FOOTPRINT_DIR / f"{lib}.pretty"
+    d = LIBRARIES.get(lib, FOOTPRINT_DIR / f"{lib}.pretty")
     fp = pcbnew.FootprintLoad(str(d), name)
     if fp is None:
         raise FileNotFoundError(lib_fp)
     return fp
 
 
-def _settings(board):
+def _settings(board, rules):
     ds = board.GetDesignSettings()
     ds.SetCopperLayerCount(2)
-    r = project.RULES
+    r = rules
     ds.m_MinClearance = mm(r["clearance"])
     ds.m_TrackMinWidth = mm(r["min_track"])
     ds.m_ViasMinSize = mm(r["via"])
@@ -58,7 +59,7 @@ def _outline(board, size):
     board.Add(s)
 
 
-def _place(board, part, place, netinfo, ref_at="above"):
+def _place(board, part, place, netinfo, ref_at="above", sheet=SHEET):
     """The footprint, placed and wired, matching its symbol the way Update PCB from Schematic would leave it:
     library id, Datasheet and Description, the BOM flag, and a named net on every no-connect pad."""
     x, y, rot = place
@@ -78,7 +79,7 @@ def _place(board, part, place, netinfo, ref_at="above"):
     fp.SetPosition(at(x, y))
     fp.SetOrientationDegrees(rot)
     fp.SetPath(pcbnew.KIID_PATH(ids.path(part.ref)))
-    fp.SetSheetfile(SHEET)
+    fp.SetSheetfile(sheet)
     fp.SetSheetname("Root")
     for pad in fp.Pads():
         num = pad.GetNumber()
@@ -221,29 +222,31 @@ def _spokes(board, layout):
 KIID_SEED = 1       # pcbnew draws every item's identifier from one generator; seeded, the file comes out the same each run
 
 
-def build(parts, nets, layout):
+def build(parts, nets, layout, rules=None, sheet=SHEET):
     for name in sorted({p.footprint for p in parts.values()}):   # warm pcbnew's footprint cache first: a library load
         load_footprint(name)                                       # draws identifiers too, and only on the first load
     pcbnew.KIID.SeedGenerator(KIID_SEED)
     board = pcbnew.CreateEmptyBoard()
-    _settings(board)
+    _settings(board, rules or project.RULES)
     netinfo = {}
     for name in sorted(nets):
         netinfo[name] = pcbnew.NETINFO_ITEM(board, name)
         board.Add(netinfo[name])
     _outline(board, layout.BOARD)
     for ref, part in parts.items():
-        _place(board, part, layout.PCB_PARTS[ref], netinfo, layout.REF_AT.get(ref, "above"))
+        _place(board, part, layout.PCB_PARTS[ref], netinfo, layout.REF_AT.get(ref, "above"), sheet)
     _spokes(board, layout)
     add_tracks(board, layout, netinfo)
-    _zones(board, layout, netinfo["GND"])
+    if getattr(layout, "ZONES", True):
+        _zones(board, layout, netinfo["GND"])
     _silk(board, layout.SILK)
     tb = board.GetTitleBlock()
     tb.SetTitle(layout.TITLE["title"])
     tb.SetRevision(layout.TITLE["rev"])
     tb.SetDate(layout.TITLE["date"])
     tb.SetComment(0, layout.TITLE["comment1"])
-    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    if len(board.Zones()):
+        pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     return board
 
 
