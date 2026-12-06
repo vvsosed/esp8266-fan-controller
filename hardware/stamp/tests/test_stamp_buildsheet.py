@@ -55,6 +55,18 @@ class BuildSheetTest(unittest.TestCase):
         track(b, pcbnew.B_Cu, (57.62, 50.0), (57.62, 40.0))
         self.assertEqual(buildsheet.both_sides(b), [("R1.1", "A")])
 
+    def test_a_track_just_outside_the_pad_edge_still_counts(self):
+        """KiCad connects it: the 2 mm track's shape overlaps the pad although no end is inside."""
+        b = one_resistor()
+        r = pcbnew.ToMM(b.FindFootprintByReference("R1").Pads()[0].GetSize().x) / 2
+        track(b, pcbnew.F_Cu, (50.0, 50.0 - r - 0.2), (50.0, 40.0))
+        self.assertEqual(buildsheet.both_sides(b), [("R1.1", "A")])
+
+    def test_a_track_crossing_the_pad_with_no_end_on_it_counts(self):
+        b = one_resistor()
+        track(b, pcbnew.F_Cu, (44.0, 50.0), (55.0, 50.0))
+        self.assertEqual(buildsheet.both_sides(b), [("R1.1", "A")])
+
     def test_a_front_track_beside_the_pad_does_not_count(self):
         b = one_resistor()
         track(b, pcbnew.F_Cu, (54.0, 50.0), (54.0, 40.0))
@@ -69,9 +81,19 @@ class BuildSheetTest(unittest.TestCase):
         legs = buildsheet.both_sides(b)
         self.assertIn(f"Solder on both sides: {len(legs)} legs", s)
         for ref_pad, net in legs:
-            self.assertRegex(s, rf"(?m)^  {re.escape(ref_pad)} +{re.escape(net)}$")
+            self.assertRegex(s, rf"(?m)^  {re.escape(ref_pad)} +\( *[\d.]+, *[\d.]+\)  {re.escape(net)}$")
         self.assertRegex(s, r"(?m)^  3\.2 mm  x 4$")                       # the mounting holes
         self.assertEqual(s, buildsheet.text(stamp_board.build(), stamp_layout))
+
+    def test_positions_are_said_to_be_from_the_corner(self):
+        self.assertEqual(self.s.splitlines()[2], "Positions: mm from the board's top-left corner, seen from the front")
+
+    def test_leg_positions_are_the_pads(self):
+        for ref_pad, _, (x, y) in buildsheet._legs(self.b):
+            ref, num = ref_pad.split(".")
+            p = next(p for p in stamp_board.pads(self.b, ref) if p.GetNumber() == num)
+            self.assertEqual((x, y), (pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)))
+            self.assertIn(f"{ref_pad:<6} ({x:5.1f}, {y:5.1f})", self.s)
 
     def test_the_three_off_centre_legs_are_listed(self):
         legs = dict(buildsheet.both_sides(self.b))
@@ -117,6 +139,29 @@ class BuildSheetTest(unittest.TestCase):
     def test_ends_with_the_necks_line(self):
         self.assertRegex(self.s.rstrip().splitlines()[-1],
                          r"^Necks: longest [\d.]+ mm, [\d.]+ mm of track under 2\.0 mm in all$")
+
+    def test_drill_map_is_one_to_one_with_a_cross_per_hole(self):
+        svg = buildsheet.drill_map(self.b, stamp_layout)
+        self.assertIn('width="100mm" height="70mm" viewBox="0 0 100 70"', svg)
+        holes = buildsheet.holes(self.b)
+        self.assertEqual(len(re.findall(r'class="cross"', svg)), len(holes))
+        self.assertEqual(len(re.findall(r'class="hole"', svg)), len(holes))
+        self.assertEqual(len(holes), sum(int(n) for n in re.findall(r"(?m)^  [\d. x]+ mm  x (\d+)$", self.s)))
+        for x, y in ((61.5, 2.3), (64.5, 5.6)):                                       # the wire links
+            self.assertIn(f'<path class="cross" d="M{x - 0.9:g} {y:g}H{x + 0.9:g}M{x:g} {y - 0.9:g}V{y + 0.9:g}"/>', svg)
+        m = re.search(r'M([\d.]+) ([\d.]+)V[\d.]+H([\d.]+)V', svg.split("</g>", 1)[1])
+        self.assertAlmostEqual(float(m.group(3)) - float(m.group(1)), 50.0)           # the scale bar, 50 mm
+
+    def test_drill_map_legend_and_scale_bar_keep_clear_of_holes(self):
+        lx, ly = buildsheet.LEGEND_AT
+        sx, sy = buildsheet.SCALE_AT
+        rows = len({s for _, _, s in buildsheet.holes(self.b)})
+        boxes = [(lx - 1, ly - 2.5, lx + 20, ly + 3.0 * rows + 1), (sx - 1, sy - 3.4, sx + 51, sy + 1)]
+        self.assertLessEqual(sx + 51, 100)
+        for x, y, size in buildsheet.holes(self.b):
+            r = max(size) / 2 + 0.5
+            for x0, y0, x1, y1 in boxes:
+                self.assertFalse(x0 - r < x < x1 + r and y0 - r < y < y1 + r, (x, y, size))
 
 
 if __name__ == "__main__":

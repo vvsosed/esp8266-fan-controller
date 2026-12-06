@@ -1,5 +1,6 @@
 ESP8266 fan controller, home-made board
 Board: 100.0 x 70.0 mm, two-sided
+Positions: mm from the board's top-left corner, seen from the front
 
 Drill
   0.8 mm  x 41
@@ -15,38 +16,38 @@ Wire links: 2 (0.8 mm hole, a wire soldered on both sides)
   ( 64.5,   5.6)  RX
 
 Solder on both sides: 32 legs
-  C1.1   3V3
-  C1.2   GND
-  D1.2   GND
-  D2.2   +12V_FUSED
-  F1.2   +12V_FUSED
-  Q1.1   GND
-  Q1.2   Q1_B
-  Q2.2   Q2_B
-  Q2.3   GATE
-  Q3.1   GATE
-  Q3.3   +12V
-  Q4.2   Q4_B
-  R1.1   RST
-  R1.2   3V3
-  R2.1   EN
-  R3.2   3V3
-  R4.1   TACH3
-  R4.2   3V3
-  R5.1   IO12
-  R5.2   Q1_B
-  R6.1   IO16
-  R6.2   Q2_B
-  R7.1   TACH1
-  R8.1   TACH2
-  R9.1   IO0
-  R10.1  DQ
-  R11.1  IO15
-  R12.1  GATE
-  R12.2  +12V
-  R13.2  Q4_B
-  R14.1  IO13
-  R14.2  3V3
+  C1.1   ( 48.0,  25.0)  3V3
+  C1.2   ( 50.5,  25.0)  GND
+  D1.2   ( 59.5,  58.9)  GND
+  D2.2   ( 18.1,  40.0)  +12V_FUSED
+  F1.2   ( 22.6,  17.0)  +12V_FUSED
+  Q1.1   ( 45.0,  58.0)  GND
+  Q1.2   ( 42.5,  58.0)  Q1_B
+  Q2.2   (  6.5,  53.5)  Q2_B
+  Q2.3   (  6.5,  56.1)  GATE
+  Q3.1   ( 13.0,  62.5)  GATE
+  Q3.3   ( 18.1,  62.5)  +12V
+  Q4.2   ( 16.5,  24.5)  Q4_B
+  R1.1   ( 25.0,   2.2)  RST
+  R1.2   ( 25.0,   9.8)  3V3
+  R2.1   ( 21.0,   5.5)  EN
+  R3.2   ( 20.0,  53.0)  3V3
+  R4.1   ( 26.5,  59.0)  TACH3
+  R4.2   ( 26.5,  51.4)  3V3
+  R5.1   ( 34.6,  39.5)  IO12
+  R5.2   ( 34.6,  47.1)  Q1_B
+  R6.1   ( 25.5,  47.0)  IO16
+  R6.2   ( 17.9,  47.0)  Q2_B
+  R7.1   ( 69.5,  58.0)  TACH1
+  R8.1   ( 51.3,  58.0)  TACH2
+  R9.1   ( 68.4,  15.0)  IO0
+  R10.1  ( 65.4,  26.0)  DQ
+  R11.1  ( 62.4,  29.0)  IO15
+  R12.1  ( 12.0,  57.0)  GATE
+  R12.2  ( 19.6,  57.0)  +12V
+  R13.2  ( 18.6,  30.9)  Q4_B
+  R14.1  ( 37.6,  24.0)  IO13
+  R14.2  ( 37.6,  31.6)  3V3
 
 Connectors: pin 1 first, as seen from the front
   J1  1 TX ( 88.0,  10.0)  2 RX ( 88.0,  12.5)  3 GND ( 88.0,  15.1)

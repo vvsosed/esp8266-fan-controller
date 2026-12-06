@@ -80,7 +80,7 @@ def check(out):
 
 
 def export(out):
-    """out/out/: the build sheet, copper.scad, the assembly drawing (F.Fab, Edge.Cuts) and the drill file and its map.
+    """out/out/: the build sheet, copper.scad, the assembly drawing (F.Fab, Edge.Cuts) and the drill file and its 1:1 map (drawn here: kicad-cli fits its map to A4).
     The board is built in memory for the sheet and the scad, since a reloaded file has its back-only pads on the front
     again; the saved file serves the exports that do not depend on copper layers. No copper plot: it would show that
     wrong copper."""
@@ -93,13 +93,14 @@ def export(out):
     relief.write(b, out)
     gen = factory.gen
     gen._cli("pcb", "export", "svg", "--layers", "F.Fab,Edge.Cuts", "--page-size-mode", "2", "--exclude-drawing-sheet",
+             "--drill-shape-opt", "0",
              "-o", o / "assembly.svg", pcb)
-    with tempfile.TemporaryDirectory() as d:                   # one file for every hole, named after the board
+    with tempfile.TemporaryDirectory() as d:                   # kicad-cli names the drill file after the board
         gen._cli("pcb", "export", "drill", "-o", d + "/", "--format", "excellon", "--excellon-units", "mm",
-                 "--generate-map", "--map-format", "pdf", pcb)
+                 pcb)
         shutil.move(next(Path(d).glob("*.drl")), o / "drill.drl")
-        shutil.move(next(Path(d).glob("*.pdf")), o / "drill-map.pdf")
-    for name in ("assembly.svg", "drill.drl", "drill-map.pdf"):
+    (o / "drill-map.svg").write_text(buildsheet.drill_map(b, stamp_layout), encoding="utf-8")
+    for name in ("assembly.svg", "drill.drl"):
         gen._undate(o / name, stamp_layout.TITLE["date"])
 
 

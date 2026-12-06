@@ -34,7 +34,7 @@ class GenTest(unittest.TestCase):
         self.assertEqual(stale, [])
 
     def test_exports_twice_are_identical(self):
-        """Once undated, the drill map's PDF carries no time; if this fails, export the map as SVG."""
+        """Every output, the assembly drawing and the drill map included, is the same on every run."""
         again = Path(tempfile.mkdtemp())
         stamp_gen.write_all(again)
         for f in sorted((self.full / "out").iterdir()):
@@ -42,7 +42,7 @@ class GenTest(unittest.TestCase):
                 self.assertEqual(f.read_bytes(), (again / "out" / f.name).read_bytes(), f.name)
 
     def test_outputs_exist(self):
-        for name in ("erc.txt", "drc.txt", "build.txt", "copper.scad", "assembly.svg", "drill.drl", "drill-map.pdf"):
+        for name in ("erc.txt", "drc.txt", "build.txt", "copper.scad", "assembly.svg", "drill.drl", "drill-map.svg"):
             self.assertTrue((HERE.parent / "out" / name).stat().st_size > 0, name)
 
 
