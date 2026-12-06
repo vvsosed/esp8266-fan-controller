@@ -7,8 +7,10 @@ own `stamp` library here.
 import argparse
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
+import buildsheet
 import factory
 import relief
 import rules
@@ -77,21 +79,62 @@ def check(out):
     return problems
 
 
+def export(out):
+    """out/out/: the build sheet, copper.scad, the assembly drawing (F.Fab, Edge.Cuts) and the drill file and its map.
+    The board is built in memory for the sheet and the scad, since a reloaded file has its back-only pads on the front
+    again; the saved file serves the exports that do not depend on copper layers. No copper plot: it would show that
+    wrong copper."""
+    out = Path(out)
+    o = out / "out"
+    o.mkdir(exist_ok=True)
+    pcb = out / FILES[1]
+    b = stamp_board.build()
+    (o / "build.txt").write_text(buildsheet.text(b, stamp_layout), encoding="utf-8")
+    relief.write(b, out)
+    gen = factory.gen
+    gen._cli("pcb", "export", "svg", "--layers", "F.Fab,Edge.Cuts", "--page-size-mode", "2", "--exclude-drawing-sheet",
+             "-o", o / "assembly.svg", pcb)
+    with tempfile.TemporaryDirectory() as d:                   # one file for every hole, named after the board
+        gen._cli("pcb", "export", "drill", "-o", d + "/", "--format", "excellon", "--excellon-units", "mm",
+                 "--generate-map", "--map-format", "pdf", pcb)
+        shutil.move(next(Path(d).glob("*.drl")), o / "drill.drl")
+        shutil.move(next(Path(d).glob("*.pdf")), o / "drill-map.pdf")
+    for name in ("assembly.svg", "drill.drl", "drill-map.pdf"):
+        gen._undate(o / name, stamp_layout.TITLE["date"])
+
+
+def write_all(out=HERE, quick=False):
+    """The project files, then the checks and, unless quick, the exports. Returns the problems (empty = clean)."""
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    write_files(out)
+    problems = check(out)
+    if not quick:
+        export(out)
+    return problems
+
+
 def main(argv):
-    """Writes out/copper.scad here, and with --stl both stamp models into out/stl/ (about 10 s a side: OpenSCAD 2021
-    renders with CGAL). OpenSCAD is looked for before anything else: without it, one line and exit 2."""
+    """Writes the project, runs the checks and exports the build sheet, drawing and drill files into out/; with --stl
+    also both stamp models into out/stl/ (about 10 s a side: OpenSCAD 2021 renders with CGAL). OpenSCAD is looked for
+    before anything else: without it, one line and exit 2."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--quick", action="store_true", help="skip the slow exports (none yet)")
+    ap.add_argument("--quick", action="store_true", help="skip the exports")
     ap.add_argument("--stl", action="store_true", help="also build the two stamp models (needs OpenSCAD)")
     args = ap.parse_args(argv)
     if args.stl and shutil.which("openscad") is None:
         print(relief.NOT_FOUND)
         return 2
-    print(relief.write(stamp_board.build(), HERE))
+    problems = write_all(HERE, args.quick)
+    for p in problems:
+        print(p)
+    state = "clean" if not problems else f"{len(problems)} problem{'s' if len(problems) > 1 else ''}"
+    print(f"{len(stamp_netlist.PARTS)} parts, {len(stamp_netlist.NETS)} nets: {state}" + ("" if args.quick else "; files in out/"))
     if args.stl:
+        relief.write(stamp_board.build(), HERE)                # the models read copper.scad, which --quick skips
         for side in relief.SIDES:
             print(relief.stl(HERE, side))
-    return 0
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":

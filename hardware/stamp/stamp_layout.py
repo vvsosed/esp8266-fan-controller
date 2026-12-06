@@ -15,6 +15,7 @@ GAP, TRACK, MIN_FEATURE = 1.0, 2.0, 1.0
 VIA = (2.5, 0.8)                 # a wire link: pad, hole
 NECK_MAX = 14.0                  # mm of track under TRACK, measured from the pad's centre; the longest is TACH2's, 13.3
 LINK_CEILING = 2                 # most wire links the board may have: TX and RX, which have no two-sided pin
+INSULATE = ("U2",)               # modules whose underside has bare pads or vias: a front track under one needs it mounted raised or insulated
 HOLE_CLEAR = 3.5                 # no copper this close to a mounting hole's centre
 PAD_LONG = 2.4                   # a narrowed pad is at least this long the other way
 ROW_HOLE = {"J3": 1.0, "J4": 1.0, "J5": 1.0}      # 0.64 mm square pins: the 1.19 mm library hole shrinks
