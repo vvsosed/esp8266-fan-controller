@@ -156,12 +156,30 @@ class BuildSheetTest(unittest.TestCase):
         lx, ly = buildsheet.LEGEND_AT
         sx, sy = buildsheet.SCALE_AT
         rows = len({s for _, _, s in buildsheet.holes(self.b)})
-        boxes = [(lx - 1, ly - 2.5, lx + 20, ly + 3.0 * rows + 1), (sx - 1, sy - 3.4, sx + 51, sy + 1)]
+        ax, ay = buildsheet.SIDE_AT
+        h = buildsheet.SIDE_HALF
+        boxes = [(lx - 1, ly - 2.5, lx + 20, ly + 3.0 * rows + 1.6),       # the last sample circle is 3.2 mm wide
+                 (sx - 1, sy - 3.4, sx + 51, sy + 1), (ax - h, ay - 2.5, ax + h, ay + 1)]
         self.assertLessEqual(sx + 51, 100)
         for x, y, size in buildsheet.holes(self.b):
             r = max(size) / 2 + 0.5
             for x0, y0, x1, y1 in boxes:
                 self.assertFalse(x0 - r < x < x1 + r and y0 - r < y < y1 + r, (x, y, size))
+
+    def test_drill_map_says_it_is_the_front_view(self):
+        """The mounting holes are mirror-symmetric, so a print taped to the back would otherwise look right."""
+        svg = buildsheet.drill_map(self.b, stamp_layout)
+        self.assertRegex(svg, r"<text [^>]*>FRONT[^<]*</text>")
+
+    def test_the_sheet_names_the_minis_input_at_the_12v_pad(self):
+        """No silkscreen: a Mini-360 turned round puts its ground on +12 V and on the 3.3 V rail."""
+        pad = self.b.FindFootprintByReference("U2").FindPadByNumber("1")
+        x, y = pcbnew.ToMM(pad.GetPosition().x), pcbnew.ToMM(pad.GetPosition().y)
+        self.assertIn(f"IN+ +12V ({x:5.1f}, {y:5.1f})", self.s)
+        self.assertRegex(self.s, r"Mini-360 \(U2\): input end toward the (top|bottom|left|right) edge")
+        # the edge follows the pads: IN+ (pin 1) lies below OUT+ (pin 3) on this board
+        out_y = pcbnew.ToMM(self.b.FindFootprintByReference("U2").FindPadByNumber("3").GetPosition().y)
+        self.assertIn("input end toward the " + ("bottom" if y > out_y else "top") + " edge", self.s)
 
 
 if __name__ == "__main__":

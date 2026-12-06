@@ -9,7 +9,7 @@ side = "front";     // "front" or "back": the side whose copper the stamp carrie
 relief = 1.5;       // mm the copper stands above the base
 base = 3;           // mm: the base plate's thickness; its outline is the board's
 guide = 3.2;        // mm: a hole this wide over each mounting hole, so M3 screws through them line the stamp up
-corner = 5;         // mm along each edge the base is cut off over the board's top-left corner: the guide holes alone
+corner = 4;         // mm along each edge the base is cut off over the board's top-left corner: the guide holes alone
                     // would let a stamp go on turned by 180 degrees
 engrave = 0.6;      // mm: how deep FRONT or BACK is cut into the underside
 grow = 0;           // mm the copper's outline moves out (negative: in), to make up for ink that spreads

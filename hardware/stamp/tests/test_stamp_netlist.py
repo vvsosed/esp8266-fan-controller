@@ -15,6 +15,7 @@ from sexp import find, find_all, parse   # noqa: E402
 
 
 class NetlistTest(unittest.TestCase):
+    maxDiff = None                  # the library copies are compared as whole files: CI needs the full diff
     def test_same_circuit_but_plain_holes_and_no_flash_pins(self):
         f = factory.netlist
         self.assertEqual(set(stamp_netlist.PARTS), set(f.PARTS))

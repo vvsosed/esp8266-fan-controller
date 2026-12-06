@@ -59,6 +59,10 @@ Connectors: pin 1 first, as seen from the front
   J7  1 +12V (  6.5,  36.0)  2 GND (  6.5,  33.5)  3 FLOW (  6.5,  30.9)
   J8  1 3V3 ( 93.0,  30.0)  2 DQ ( 93.0,  32.5)  3 GND ( 93.0,  35.1)
 
+Orientation
+Mini-360 (U2): input end toward the bottom edge; it fits turned round, and then its ground meets +12V and 3V3
+  IN+ +12V ( 44.9,  44.6)  IN- GND ( 54.1,  44.6)  OUT+ 3V3 ( 44.9,  29.4)  OUT- GND ( 54.1,  29.4)
+
 Mount raised or insulate (bare front copper under the body)
   U2  GND
 

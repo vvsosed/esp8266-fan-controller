@@ -97,6 +97,16 @@ class ReliefTest(unittest.TestCase):
             self.assertEqual(stamp_gen.main(["--quick", "--stl"]), 2)
         self.assertEqual(out.getvalue().strip().splitlines()[-1], "OpenSCAD not found: install it to build the stamp models")
 
+    def test_stl_is_not_built_for_a_board_that_failed_its_checks(self):
+        with mock.patch("stamp_gen.write_all", return_value=["DRC: something"]), \
+                mock.patch("shutil.which", return_value="/usr/bin/openscad"), \
+                mock.patch("relief.stl") as stl, mock.patch("relief.write") as write, \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(stamp_gen.main(["--stl"]), 1)
+        stl.assert_not_called()
+        write.assert_not_called()
+        self.assertIn("no stamp models built", out.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

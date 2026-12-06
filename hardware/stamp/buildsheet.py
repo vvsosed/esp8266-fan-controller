@@ -9,9 +9,11 @@ import math
 import re
 from collections import Counter
 
+import factory
 import pcbnew
 
 import rules
+import stamp_netlist
 
 SAME = 0.5          # mm: two sides' longest lock-wall lines closer than this are no wall at all
 
@@ -128,6 +130,9 @@ def _drills(board):
 
 LEGEND_AT = (77.0, 39.0)        # mm: top-left of the drill map's legend, over bare board (a test keeps holes out of it)
 SCALE_AT = (7.4, 69.3)          # the scale bar's left end
+SIDE_AT = (43.5, 4.0)           # the "FRONT" label's centre (baseline), between the two top holes
+SIDE_TEXT = "FRONT: a cross marks a hole"
+SIDE_HALF = 15.0                # mm: half the label's width, with some margin, for the keep-clear test
 
 
 def drill_map(board, lay):
@@ -158,6 +163,8 @@ def drill_map(board, lay):
     sx, sy = SCALE_AT
     out.append(f'<path d="M{f(sx)} {f(sy - 0.8)}V{f(sy)}H{f(sx + 50)}V{f(sy - 0.8)}" fill="none" stroke="black" stroke-width="0.15"/>')
     out.append(f'<text x="{f(sx + 25)}" y="{f(sy - 1.2)}" text-anchor="middle">50 mm</text>')
+    ax, ay = SIDE_AT
+    out.append(f'<text x="{f(ax)}" y="{f(ay)}" text-anchor="middle">{SIDE_TEXT}</text>')
     out += ["</g>", "</svg>"]
     return "\n".join(out) + "\n"
 
@@ -173,6 +180,26 @@ def _connectors(board):
         side = wall_side(fp)
         lines.append(f"  {ref}  {pins}" + (f"  lock wall toward the {side} edge" if side else ""))
     return lines
+
+
+def _module(board, ref="U2"):
+    """The Mini-360's pads (pin name from the symbol, net, position), and the edge its input end lies toward, all read
+    off the board: the module is a symmetric rectangle on four corner pads and fits turned half way round."""
+    fp = board.FindFootprintByReference(ref)
+    names = factory.schematic.pin_names(factory.schematic.load_symbol(stamp_netlist.PARTS[ref].lib_id))
+    pads = [(names[p.GetNumber()], p.GetNetname(), _mm(p.GetPosition().x), _mm(p.GetPosition().y)) for p in _pads(fp)]
+    ins = [(x, y) for n, _, x, y in pads if n.startswith("IN")]
+    outs = [(x, y) for n, _, x, y in pads if n.startswith("OUT")]
+    dx = sum(x for x, _ in ins) / len(ins) - sum(x for x, _ in outs) / len(outs)
+    dy = sum(y for _, y in ins) / len(ins) - sum(y for _, y in outs) / len(outs)
+    edge = ("right" if dx > 0 else "left") if abs(dx) > abs(dy) else ("bottom" if dy > 0 else "top")
+    return pads, edge
+
+
+def _orientation(board, ref="U2"):
+    pads, edge = _module(board, ref)
+    pins = "  ".join(f"{n} {net} ({x:5.1f}, {y:5.1f})" for n, net, x, y in pads)
+    return [f"Mini-360 ({ref}): input end toward the {edge} edge; it fits turned round, and then its ground meets +12V and 3V3", f"  {pins}"]
 
 
 def _insulate(board, lay):
@@ -199,7 +226,8 @@ def text(board, lay):
                 [f"Wire links: {len(vias)} ({_hole(lay.VIA[1])} mm hole, a wire soldered on both sides)",
                  *(f"  ({_mm(v.GetPosition().x):5.1f}, {_mm(v.GetPosition().y):5.1f})  {v.GetNetname()}" for v in vias)],
                 [f"Solder on both sides: {len(legs)} legs", *(f"  {ref_pad:<6} ({x:5.1f}, {y:5.1f})  {net}" for ref_pad, net, (x, y) in legs)],
-                ["Connectors: pin 1 first, as seen from the front", *_connectors(board)]]
+                ["Connectors: pin 1 first, as seen from the front", *_connectors(board)],
+                ["Orientation", *_orientation(board)]]
     ins = _insulate(board, lay)
     if ins:
         sections.append(["Mount raised or insulate (bare front copper under the body)",

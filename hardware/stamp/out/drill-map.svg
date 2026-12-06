@@ -206,5 +206,6 @@
 <ellipse cx="79" cy="60" rx="1.6" ry="1.6" fill="none" stroke="black" stroke-width="0.15"/>
 <path d="M7.4 68.5V69.3H57.4V68.5" fill="none" stroke="black" stroke-width="0.15"/>
 <text x="32.4" y="68.1" text-anchor="middle">50 mm</text>
+<text x="43.5" y="4" text-anchor="middle">FRONT: a cross marks a hole</text>
 </g>
 </svg>

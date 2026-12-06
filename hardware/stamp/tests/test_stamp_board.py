@@ -91,6 +91,18 @@ class BoardTest(unittest.TestCase):
                 points = [outline.CPoint(k) for k in range(outline.PointCount())]
                 self.assertTrue(any(all(z.Outline().Contains(q) for q in points) for z in areas[name]), name)
 
+    def test_sensor_headers_are_turned_alike(self):
+        """J6 and J8 plug the same sensor cable either way: the same rotation, the same net on each pin number and
+        the pins in the same order by position (a reversed sensor supply is the hazard)."""
+        b = stamp_board.build()
+        j6, j8 = b.FindFootprintByReference("J6"), b.FindFootprintByReference("J8")
+        self.assertEqual(j6.GetOrientationDegrees() % 360, j8.GetOrientationDegrees() % 360)
+        nets = lambda fp: {fp.Pads()[i].GetNumber(): fp.Pads()[i].GetNetname() for i in range(len(fp.Pads()))}
+        self.assertEqual(nets(j6), nets(j8))
+        order = lambda fp: [fp.Pads()[i].GetNumber() for i in sorted(
+            range(len(fp.Pads())), key=lambda i: (fp.Pads()[i].GetPosition().x, fp.Pads()[i].GetPosition().y))]
+        self.assertEqual(order(j6), order(j8))
+
     def test_keepouts(self):
         names = [z.GetZoneName() for z in zones(self.b) if z.GetIsRuleArea()]
         back = sum(len(stamp_board.pads(self.b, s)) for s in stamp_layout.BACK_ONLY)

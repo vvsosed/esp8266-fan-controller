@@ -142,7 +142,7 @@ the machine that prints. GitHub Actions runs this board's tests too, and they ne
 
 1. **Print both stamps**, `out/stl/stamp-front.stl` and `stamp-back.stl`, as they lie: base on the bed, relief up. The
    parameters at the top of `stamp.scad` set the relief (1.5 mm), the base (3 mm), the guide holes (3.2 mm) and the cut
-   corner (5 mm); `grow` moves every copper outline out (negative: in) to make up for ink that spreads, and stops at
+   corner (4 mm); `grow` moves every copper outline out (negative: in) to make up for ink that spreads, and stops at
    ±0.25 mm, past which the 1 mm gaps or pads would close. Rerun `--stl` after changing one. FRONT or BACK is engraved
    under each base. The front stamp carries the front copper mirrored, so it prints the right way round.
 2. **Drill the four mounting holes** in a 100 × 70 mm blank first: 3.2 mm, centred 4 mm in from both edges at each
@@ -164,7 +164,11 @@ the machine that prints. GitHub Actions runs this board's tests too, and they ne
    - The flow meter header J7 is turned round from the factory board: pin 1 (+12 V) is the lowest. The sensor headers J6
      and J8 sit side by side the same way up, so a sensor plugs into either the same way.
    - The Mini-360 (U2) has bare ground track under its body on the front: mount it raised, or put insulation under it.
-     Set it to 3.3 V before it goes in.
+     Set it to 3.3 V before it goes in. It fits turned round, and then its ground lands on +12 V and on the 3.3 V
+     rail, which destroys the ESP-12F: `build.txt`'s "Orientation" section gives its pins and the edge its input end
+     (IN+, with +12 V) goes toward.
+   - For the polarity of the diodes, the transistors' flats and the rest, `out/assembly.svg` is the drawing to follow:
+     the board has no silkscreen, and it is the one place that shows each part's marked side.
 
 **To change it**: the circuit is the factory board's (`docs/board/data.py`, through `hardware/kicad/netlist.py`), so a
 change there reaches both boards, and every position and track of this board is in `hardware/stamp/stamp_layout.py`. The

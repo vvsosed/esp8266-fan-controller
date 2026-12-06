@@ -131,7 +131,9 @@ def main(argv):
         print(p)
     state = "clean" if not problems else f"{len(problems)} problem{'s' if len(problems) > 1 else ''}"
     print(f"{len(stamp_netlist.PARTS)} parts, {len(stamp_netlist.NETS)} nets: {state}" + ("" if args.quick else "; files in out/"))
-    if args.stl:
+    if args.stl and problems:
+        print("The board failed its checks: no stamp models built")
+    elif args.stl:
         relief.write(stamp_board.build(), HERE)                # the models read copper.scad, which --quick skips
         for side in relief.SIDES:
             print(relief.stl(HERE, side))
