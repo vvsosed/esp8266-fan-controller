@@ -11,8 +11,8 @@ BOARD = (100.0, 70.0)
 HOLES = {"H1": (4.0, 4.0), "H2": (96.0, 4.0), "H3": (4.0, 66.0), "H4": (96.0, 66.0)}
 GAP, TRACK, MIN_FEATURE = 1.0, 2.0, 1.0
 VIA = (2.5, 0.8)                 # a wire link: pad, hole
-NECK_MAX = 15.0                  # mm of track under TRACK, measured from the pad's centre; tightened in Task 6
-LINK_CEILING = None              # set in Task 6
+NECK_MAX = 15.0                  # mm of track under TRACK, measured from the pad's centre
+LINK_CEILING = None              # most wire links the board may have; None = no limit yet
 HOLE_CLEAR = 3.5                 # no copper this close to a mounting hole's centre
 PAD_LONG = 2.4                   # a narrowed pad is at least this long the other way
 ROW_HOLE = {"J3": 1.0, "J4": 1.0, "J5": 1.0}      # 0.64 mm square pins: the 1.19 mm library hole shrinks

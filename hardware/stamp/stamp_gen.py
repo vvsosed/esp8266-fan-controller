@@ -7,6 +7,7 @@ own `stamp` library here.
 from pathlib import Path
 
 import factory
+import rules
 import stamp_board
 import stamp_layout
 import stamp_netlist
@@ -54,3 +55,24 @@ def write_files(out):
 def drc(out):
     """kicad-cli's rule check of the board in `out`, at every severity, with the schematic parity."""
     return factory.board.drc(Path(out) / FILES[1], "all")
+
+
+def check(out):
+    """ERC errors, the sheet's nets against the stamp netlist, DRC errors, open connections and schematic parity, then
+    rules.check on the board built in memory: a reloaded file has its back-only pads on the front again. Writes
+    out/out/erc.txt and out/out/drc.txt (every severity, to read); returns the problems, empty when all is clean."""
+    out = Path(out)
+    o = out / "out"
+    o.mkdir(exist_ok=True)
+    sch, pcb = out / FILES[0], out / FILES[1]
+    problems = factory.gen.check_schematic(sch, stamp_netlist.NETS)
+    rep = drc(out)
+    problems += [f"DRC {v['type']}: {v['description']} at {v['items'][0]['pos']}" for v in rep["violations"] if v["severity"] == "error"]
+    problems += ["open: " + " <-> ".join(i["description"] for i in v["items"]) for v in rep["unconnected_items"]]
+    problems += [f"parity {v['type']}: {v['description']}" for v in rep["schematic_parity"]]
+    problems += rules.check(stamp_board.build(), stamp_layout)
+    factory.gen._cli("sch", "erc", "--format", "report", "--severity-all", "-o", o / "erc.txt", sch)
+    factory.gen._cli("pcb", "drc", "--format", "report", "--schematic-parity", "--refill-zones", "--severity-all", "-o", o / "drc.txt", pcb)
+    for name in ("erc.txt", "drc.txt"):
+        factory.gen._undate(o / name, date=stamp_layout.TITLE["date"])
+    return problems
