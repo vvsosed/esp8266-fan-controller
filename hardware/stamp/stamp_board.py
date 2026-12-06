@@ -163,10 +163,9 @@ def keepouts(board, lay=stamp_layout):
 def build(lay=stamp_layout, routed=True):
     """The board: the factory build with this board's rules, then narrow, one_sided and keepouts. Unrouted, only the
     hand-drawn routes (FIXED, FIXED_VIAS) go on it: that is the board Freerouting starts from."""
-    import stamp_gen                                         # here, not at the top: stamp_gen imports this module
     view = SimpleNamespace(**vars(lay))
     view.ROUTES, view.VIAS = (lay.ROUTES, lay.VIAS) if routed else (lay.FIXED, lay.FIXED_VIAS)
-    board = factory.board.build(stamp_netlist.PARTS, stamp_netlist.NETS, view, rules=lay.RULES, sheet=stamp_gen.NAME + ".kicad_sch")
+    board = factory.board.build(stamp_netlist.PARTS, stamp_netlist.NETS, view, rules=lay.RULES, sheet=stamp_layout.NAME + ".kicad_sch")
     narrow(board, lay)
     one_sided(board, lay)
     keepouts(board, lay)

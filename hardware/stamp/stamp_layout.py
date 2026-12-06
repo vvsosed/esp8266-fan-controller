@@ -6,6 +6,8 @@ is the factory's sheet, less the mounting holes' ground wiring: the holes here a
 import routes_auto
 from factory import layout as _factory
 
+NAME = "fan_controller_stamp"     # the project: its files are NAME.kicad_*
+
 # the board, its holes, and the rules its copper keeps
 BOARD = (100.0, 70.0)
 HOLES = {"H1": (4.0, 4.0), "H2": (96.0, 4.0), "H3": (4.0, 66.0), "H4": (96.0, 66.0)}

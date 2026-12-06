@@ -4,16 +4,20 @@ The circuit is stamp_netlist's, the geometry stamp_layout's; the factory generat
 The library tables list two libraries: the factory's project library in hardware/kicad, and this board's
 own `stamp` library here.
 """
+import argparse
+import shutil
+import sys
 from pathlib import Path
 
 import factory
+import relief
 import rules
 import stamp_board
 import stamp_layout
 import stamp_netlist
 
 HERE = Path(__file__).resolve().parent
-NAME = "fan_controller_stamp"
+NAME = stamp_layout.NAME
 FILES = (NAME + ".kicad_sch", NAME + ".kicad_pcb", NAME + ".kicad_pro")
 STAMP_LIB = '\t(lib (name "stamp") (type "KiCad") (uri "{uri}") (options "") (descr "{descr}"))\n'
 
@@ -71,3 +75,24 @@ def check(out):
     problems += rules.check(stamp_board.build(), stamp_layout)
     factory.gen.write_reports(o, sch, pcb, date=stamp_layout.TITLE["date"])
     return problems
+
+
+def main(argv):
+    """Writes out/copper.scad here, and with --stl both stamp models into out/stl/ (about 10 s a side: OpenSCAD 2021
+    renders with CGAL). OpenSCAD is looked for before anything else: without it, one line and exit 2."""
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--quick", action="store_true", help="skip the slow exports (none yet)")
+    ap.add_argument("--stl", action="store_true", help="also build the two stamp models (needs OpenSCAD)")
+    args = ap.parse_args(argv)
+    if args.stl and shutil.which("openscad") is None:
+        print(relief.NOT_FOUND)
+        return 2
+    print(relief.write(stamp_board.build(), HERE))
+    if args.stl:
+        for side in relief.SIDES:
+            print(relief.stl(HERE, side))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
