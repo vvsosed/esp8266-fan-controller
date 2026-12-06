@@ -11,7 +11,7 @@ BOARD = (100.0, 70.0)
 HOLES = {"H1": (4.0, 4.0), "H2": (96.0, 4.0), "H3": (4.0, 66.0), "H4": (96.0, 66.0)}
 GAP, TRACK, MIN_FEATURE = 1.0, 2.0, 1.0
 VIA = (2.5, 0.8)                 # a wire link: pad, hole
-NECK_MAX = 15.0                  # mm of track under TRACK, measured from the pad's centre; the longest is TACH2's, 14.3
+NECK_MAX = 14.0                  # mm of track under TRACK, measured from the pad's centre; the longest is TACH2's, 13.3
 LINK_CEILING = 2                 # most wire links the board may have: TX and RX, which have no two-sided pin
 HOLE_CLEAR = 3.5                 # no copper this close to a mounting hole's centre
 PAD_LONG = 2.4                   # a narrowed pad is at least this long the other way
@@ -36,7 +36,8 @@ SCH_JUNCTIONS = [j for j in _factory.SCH_JUNCTIONS if j not in _factory.HOLE_JUN
 
 # ---------------------------------------------------------------- PCB
 # (x, y, rotation) as in hardware/kicad/layout.py: the factory's arrangement on a board with 3 mm lanes. The module
-# stays at the top with its antenna past the edge, 3 mm lower than flush so its top pins have room to neck out; 12 V
+# stays at the top, 3 mm lower than flush so its top pins have room to neck out: 4.1 mm of it overhangs the top
+# edge, and the other 3.2 mm of its 7.3 mm antenna keep-out is bare board, with no copper on either side. 12 V
 # comes in on the left, the fans sit along the bottom, the serial and sensor headers on the right. The fan
 # connectors face so that PWM is J5's first pin, J4's last and J3's first, and D1 stands between J4 and J3: PWM's
 # arc on the back then shuts in only J5 and J4's GND and TACH pins and D1's GND, which leave through Q1 and D1 on
@@ -82,7 +83,7 @@ PCB_PARTS = {
     "J1": (88.0, 10.0, 0),
     "SW2": (88.0, 25.5, 90),
     "J6": (88.0, 30.0, 0),
-    "J8": (88.0, 43.78, 180),                # turned so DQ sits between its GND and 3V3, as in J6
+    "J8": (93.0, 30.0, 0),                   # beside J6, the same way up: a sensor plugs into either the same way
 }
 PCB_PARTS.update({ref: (x, y, 0) for ref, (x, y) in HOLES.items()})
 
@@ -97,8 +98,9 @@ FIXED = [
     ("RST", "B.Cu", ["R1.1", (18.3, 2.2), (16.5, 4.0), "SW1.1"]),        # SW1.1 is the left pin; both pins of 1 joined
     ("EN", "F.Cu", ["U1.3", (39.1, 8.5), (39.1, 8.0)], 1.0),
     ("EN", "F.Cu", [(39.1, 8.0), (39.1, 7.0), (23.0, 7.0), "R2.1"]),      # between R1's pins
-    ("IO16", "F.Cu", ["U1.4", (28.6, 10.5), (28.6, 11.0)], 1.0),
-    ("IO16", "F.Cu", [(28.6, 11.0), (28.6, 45.0), (25.8, 46.8)]),            # ends inside R6.1, clear of 3V3
+    ("IO16", "F.Cu", ["U1.4", (37.0, 10.5), (36.5, 10.0)], 1.0),
+    ("IO16", "F.Cu", [(36.5, 10.0), (28.6, 10.0), (28.6, 45.0), (25.8, 46.8)]),   # 2 mm between EN and TACH3 once
+    #                                                     past EN's turn; ends inside R6.1, clear of 3V3
     ("TACH3", "F.Cu", ["U1.5", (31.6, 12.5), (31.6, 13.0)], 1.0),
     ("TACH3", "F.Cu", [(31.6, 13.0), (31.6, 56.5), "R4.1"]),
     ("IO12", "F.Cu", ["U1.6", (34.6, 14.5), (34.6, 15.0)], 1.0),
@@ -137,15 +139,15 @@ FIXED = [
     ("GND", "B.Cu", ["C1.2", (50.5, 27.0), (51.7, 28.2)], 1.5),
     ("GND", "B.Cu", [(51.7, 28.2), "U2.4", (54.07, 36.3), "U2.2"]),
 
-    # ---- serial and sensor headers, right edge: GND necks east to the edge trunk, the rest west
+    # ---- serial and sensor headers, right edge: J1's GND necks east to the edge trunk, the rest west. J8 stands
+    # beside J6 the same way up, each pin a neck straight across from J6's; their GND leaves downward between them.
     ("GND", "B.Cu", ["J1.3", (90.5, 15.08)], 1.5),
     ("3V3", "B.Cu", ["J6.1", (85.5, 30.0), (85.5, 28.3)], 1.5),
     ("DQ", "B.Cu", ["J6.2", (84.8, 32.54), (84.8, 33.0)], 1.5),
-    ("DQ", "B.Cu", [(84.8, 33.0), (84.8, 40.5)]),                          # the two DQ pins, between the GND necks
-    ("DQ", "B.Cu", [(84.8, 40.5), (84.8, 41.24), "J8.2"], 1.5),
-    ("GND", "B.Cu", ["J6.3", (90.5, 35.08)], 1.5),
-    ("GND", "B.Cu", ["J8.3", (90.5, 38.7)], 1.5),
-    ("3V3", "B.Cu", ["J8.1", (85.3, 43.78), (85.3, 44.2)], 1.5),
+    ("3V3", "B.Cu", ["J6.1", "J8.1"], 1.5),
+    ("DQ", "B.Cu", ["J6.2", "J8.2"], 1.5),
+    ("GND", "B.Cu", ["J6.3", (90.5, 35.08), "J8.3"], 1.5),
+    ("GND", "B.Cu", [(90.5, 35.08), (90.5, 36.3)], 1.5),
 
     # ---- flow sensor and supply, left edge
     ("FLOW", "B.Cu", ["J7.3", "R13.1"], 1.5),
@@ -210,10 +212,9 @@ FIXED = [
     ("GND", "B.Cu", [(3.0, 20.58), "J2.2", (14.0, 22.3)]),
     ("GND", "B.Cu", ["Q4.1", (14.0, 26.7)], 1.5),
     ("GND", "B.Cu", [(14.0, 26.7), (14.81, 27.5), (14.81, 34.0), (17.1, 36.3), (54.07, 36.3)]),
-    ("GND", "B.Cu", [(90.5, 15.08), (92.5, 15.08), (92.5, 19.0), "SW2.2", (92.5, 35.08), (92.5, 38.7), (92.5, 47.3),
-                     (75.5, 47.3), (62.4, 47.3), (56.0, 47.3), "U2.2"]),
-    ("GND", "B.Cu", [(90.5, 35.08), (92.5, 35.08)]),
-    ("GND", "B.Cu", [(90.5, 38.7), (92.5, 38.7)]),
+    ("GND", "B.Cu", [(90.5, 15.08), (92.5, 15.08), (92.5, 19.0), "SW2.2", (96.9, 25.5), (96.9, 47.3), (90.5, 47.3),
+                     (75.5, 47.3), (62.4, 47.3), (56.0, 47.3), "U2.2"]),                 # round J8's outer side
+    ("GND", "B.Cu", [(90.5, 36.3), (90.5, 47.3)]),
     ("GND", "B.Cu", ["R11.2", (62.4, 47.3)]),
     ("GND", "B.Cu", [(75.5, 61.1), (75.5, 47.3)]),
 
@@ -228,11 +229,10 @@ FIXED = [
                      "R4.2"]),                                            # starts inside R1.2, its end clear of EN
     ("3V3", "F.Cu", [(23.6, 50.5), (23.6, 53.04), (22.5, 53.04)]),
     ("3V3", "B.Cu", ["R4.2", (27.52, 50.38), "R8.2", "R7.2"]),
-    ("IO0", "B.Cu", ["R9.1", (72.4, 19.0), (88.0, 19.0), "SW2.1"]),
-    # the sensor headers from R9 and R10 on the back, IO0 above, DQ between the two 3V3 feeds
+    ("IO0", "B.Cu", ["R9.1", (72.4, 19.0), (88.0, 19.0), "SW2.1"]),          # SW2.1 is the lower pin; both joined
+    # the sensor headers' 3V3 from R9 and DQ from R10, on the back below IO0
     ("3V3", "B.Cu", ["R9.2", (70.5, 24.7), (81.9, 24.7), (85.5, 28.3)]),
     ("DQ", "B.Cu", ["R10.1", (67.5, 28.1), (75.5, 28.1), (80.4, 33.0), (84.8, 33.0)]),
-    ("3V3", "B.Cu", ["R10.2", (66.5, 35.3), (75.4, 44.2), (85.3, 44.2)]),          # SW2.1 is the lower pin; both joined
 ]
 FIXED_VIAS = [("TX", (61.5, 2.3)), ("RX", (64.5, 5.6))]
 ROUTES = FIXED + routes_auto.ROUTES
