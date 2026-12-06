@@ -1,0 +1,37 @@
+"""Generate the home-made board's KiCad project, fan_controller_stamp, into this directory.
+
+The circuit is stamp_netlist's, the geometry stamp_layout's; the factory generator's modules do the writing.
+The library tables list two libraries: the factory's project library in hardware/kicad, and this board's
+own `stamp` library here.
+"""
+from pathlib import Path
+
+import factory
+import stamp_layout
+import stamp_netlist
+
+HERE = Path(__file__).resolve().parent
+NAME = "fan_controller_stamp"
+FILES = (NAME + ".kicad_sch", NAME + ".kicad_pcb", NAME + ".kicad_pro")
+STAMP_LIB = '\t(lib (name "stamp") (type "KiCad") (uri "{uri}") (options "") (descr "{descr}"))\n'
+
+
+def write_project(out):
+    """The .kicad_pro with this board's rules, and library tables that find both libraries: relative from
+    here, absolute from anywhere else (a test's temporary directory)."""
+    out = Path(out)
+    here = out.resolve() == HERE
+    factory.project.write_project(out, NAME, rules=stamp_layout.RULES, track_widths=stamp_layout.TRACK_WIDTHS,
+                                  severities=stamp_layout.SEVERITIES,
+                                  lib_uri="${KIPRJMOD}/../kicad" if here else str(factory.KICAD_DIR))
+    base = "${KIPRJMOD}" if here else str(HERE)
+    for kind, path, descr in (("sym", factory.schematic.LIBRARIES["stamp"], "ESP-12F without its flash pins"),
+                              ("fp", factory.board.LIBRARIES["stamp"], "ESP-12F without its flash pads")):
+        table = out / f"{kind}-lib-table"
+        text = table.read_text(encoding="utf-8")
+        end = text.rindex(")")                                 # the table's own closing parenthesis
+        table.write_text(text[:end] + STAMP_LIB.format(uri=f"{base}/{path.name}", descr=descr) + text[end:], encoding="utf-8")
+
+
+def write_schematic(out):
+    return factory.gen.write_schematic(Path(out) / FILES[0], parts=stamp_netlist.PARTS, lay=stamp_layout)

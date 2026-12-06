@@ -11,6 +11,7 @@ import schematic
 
 FOOTPRINT_DIR = Path("/usr/share/kicad/footprints")
 PROJECT_FP = Path(__file__).resolve().parent / "fan_controller.pretty"
+LIBRARIES = {"fan_controller": PROJECT_FP}     # nickname -> footprint library; any other nickname is a stock one
 KICAD_CLI, CLI_ENV = schematic.KICAD_CLI, schematic.CLI_ENV     # one definition: every kicad-cli call runs in the C locale
 SHEET = "fan_controller.kicad_sch"
 
@@ -25,7 +26,7 @@ def at(x, y):
 
 def load_footprint(lib_fp):
     lib, name = lib_fp.split(":")
-    d = PROJECT_FP if lib == "fan_controller" else FOOTPRINT_DIR / f"{lib}.pretty"
+    d = LIBRARIES.get(lib, FOOTPRINT_DIR / f"{lib}.pretty")
     fp = pcbnew.FootprintLoad(str(d), name)
     if fp is None:
         raise FileNotFoundError(lib_fp)
