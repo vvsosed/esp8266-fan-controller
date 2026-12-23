@@ -184,7 +184,8 @@ copper stays, and the same pages as 1200 dpi PNGs. It replaces steps 1 to 3 abov
    in its middle to guide the drill, and each mounting hole a cross.
 
 Don't etch the factory board this way. It relies on plated holes: many front tracks end under a connector or the
-Mini-360, where an iron can't reach, and without plating its power module gets no 12 V.
+Mini-360, where an iron can't reach, and without plating its power module gets no 12 V. Sheets for it are kept in
+`hardware/kicad/out/toner/`, with a README on what it would take; nothing keeps them current.
 
 **To change it**: the circuit is the factory board's (`docs/board/data.py`, through `hardware/kicad/netlist.py`), so a
 change there reaches both boards, and every position and track of this board is in `hardware/stamp/stamp_layout.py`. The
