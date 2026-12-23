@@ -76,7 +76,7 @@ runs the project's tests on every pull request, in KiCad's own image, and `main`
 
 **To order**: upload `hardware/kicad/out/gerbers.zip` (Gerbers, drill file and job file) to any two-layer service, such as
 JLCPCB, PCBWay or Aisler, and take the defaults: 2 layers, 1.6 mm FR-4, any finish, any mask colour. The design keeps
-0.25 mm clearance, 0.3 mm tracks and 0.8/0.4 mm vias, two to three times every basic service's minimum, so no option needs
+0.25 mm clearance, 0.85 mm tracks (1.0 mm almost everywhere) and 0.8/0.4 mm vias, two to three times every basic service's minimum, so no option needs
 changing.
 
 **To populate**: `hardware/kicad/out/bom.csv` lists every part, and `out/board-top.png`, `out/board-bottom.png` and
@@ -105,7 +105,7 @@ in KiCad to look around, but don't edit the generated files: the next run overwr
 
 `hardware/stamp/` lays out the same circuit a second time, for a board made at home: two stamps printed on an FDM printer
 put etch resist on a two-sided copper-clad blank, which is then etched, drilled by hand and soldered. The factory board
-above can't be made that way: its 0.3 mm tracks and 0.25 mm gaps are far too fine for a printed stamp, and the fab plates
+above can't be made that way: its 0.25 mm gaps are far too fine for a printed stamp, and the fab plates
 its vias and hole walls. So this board is 100 × 70 mm and keeps coarse rules:
 
 - at least 1.0 mm between copper of different nets, and between copper and the board edge;

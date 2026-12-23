@@ -182,7 +182,7 @@ def _point(board, pt, net):
 
 
 def add_tracks(board, layout, netinfo):
-    """layout.ROUTES: (net, layer, points[, width]); layout.VIAS: (net, (x, y)). Width from layout.WIDTH, else 0.3."""
+    """layout.ROUTES: (net, layer, points[, width]); layout.VIAS: (net, (x, y)). Width from layout.WIDTH, else layout.TRACK_WIDTH."""
     layers = {"F.Cu": pcbnew.F_Cu, "B.Cu": pcbnew.B_Cu}
     for route in layout.ROUTES:
         net, layer, points = route[:3]
