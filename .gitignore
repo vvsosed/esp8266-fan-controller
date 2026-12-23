@@ -1,10 +1,12 @@
 build/
 out/
 # ...except the two KiCad projects' outputs, which are committed: not the factory board's Gerber folder (below: the zip is
-# committed), nor the home-made board's stamp models (stamp_gen.py --stl builds them on the desk)
+# committed), nor the home-made board's stamp models and toner sheets (stamp_gen.py --stl and
+# toner.py build them on the desk)
 !hardware/kicad/out/
 !hardware/stamp/out/
 hardware/stamp/out/stl/
+hardware/stamp/out/toner/
 sketch.yaml
 git_hash.h
 __pycache__/

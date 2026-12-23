@@ -131,12 +131,14 @@ The parts are the factory board's: `hardware/kicad/out/bom.csv`.
 ```bash
 python3 hardware/stamp/stamp_gen.py          # regenerate the project, run the checks, rewrite out/ (--quick skips the exports)
 python3 hardware/stamp/stamp_gen.py --stl    # the same, then both stamp models into out/stl/ (needs OpenSCAD; about 20 s more)
+python3 hardware/stamp/toner.py              # check the board, then make the toner-transfer sheets in out/toner/ (PNGs need pdftoppm)
 python3 -m unittest discover -s hardware/stamp/tests
 python3 hardware/stamp/autoroute.py          # desk tool, needs Freerouting: see "To change it" below
 ```
 
-Like `gen.py`, these need KiCad 10 with its Python module and `kicad-cli`. The STL files are not committed: build them on
-the machine that prints. GitHub Actions runs this board's tests too, and they need neither OpenSCAD nor Freerouting.
+Like `gen.py`, these need KiCad 10 with its Python module and `kicad-cli`. The STL files and toner sheets are not
+committed, and every `stamp_gen.py` run deletes them, so they can't outlive the layout they show: build them on the
+machine that prints. GitHub Actions runs this board's tests too, and they need neither OpenSCAD nor Freerouting.
 
 **Making it**, in this order:
 
@@ -169,6 +171,20 @@ the machine that prints. GitHub Actions runs this board's tests too, and they ne
      (IN+, with +12 V) goes toward.
    - For the polarity of the diodes, the transistors' flats and the rest, `out/assembly.svg` is the drawing to follow:
      the board has no silkscreen, and it is the one place that shows each part's marked side.
+
+**With toner transfer instead of stamps**: `toner.py` makes `out/toner/front.pdf` and `back.pdf`, A4 at 1:1, black where
+copper stays, and the same pages as 1200 dpi PNGs. It replaces steps 1 to 3 above:
+
+1. Print both on a laser printer at 100 %, not "fit to page", with toner saving off. Don't mirror anything: the front is
+   mirrored already, and the back is right as it looks. Check that both 50 mm bars measure 50 mm.
+2. Lay the sheets face to face against a light, match the corner marks and the crosses in the mounting holes, and tape
+   them into an envelope.
+3. Slide the 100 × 70 mm blank in, line its edges up with the corner marks and heat both sides. Then mark the front's
+   top-left corner, and go on with step 4. The mounting holes are drilled with the rest: each pad has a 0.5 mm bare dot
+   in its middle to guide the drill, and each mounting hole a cross.
+
+Don't etch the factory board this way. It relies on plated holes: many front tracks end under a connector or the
+Mini-360, where an iron can't reach, and without plating its power module gets no 12 V.
 
 **To change it**: the circuit is the factory board's (`docs/board/data.py`, through `hardware/kicad/netlist.py`), so a
 change there reaches both boards, and every position and track of this board is in `hardware/stamp/stamp_layout.py`. The

@@ -105,9 +105,13 @@ def export(out):
 
 
 def write_all(out=HERE, quick=False):
-    """The project files, then the checks and, unless quick, the exports. Returns the problems (empty = clean)."""
+    """The project files, then the checks and, unless quick, the exports. Returns the problems (empty = clean). First
+    deletes the stamp models and toner sheets, which are git-ignored: left over from another layout, nothing would show
+    that they don't match the board."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
+    for made in ("stl", "toner"):
+        shutil.rmtree(out / "out" / made, ignore_errors=True)
     write_files(out)
     problems = check(out)
     if not quick:
