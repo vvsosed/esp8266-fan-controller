@@ -1,5 +1,7 @@
-# The KiCad project's tests, on every pull request and on main. They run in KiCad's own image, pinned to the version the
-# committed files were generated with, because test_gen compares what gen.py writes today with the committed bytes.
+# The tests of both KiCad projects, the factory board (hardware/kicad) and the home-made one (hardware/stamp), on every pull
+# request and on main. They run in KiCad's own image, pinned to the version the committed files were generated with, because
+# test_gen and test_stamp_gen compare what gen.py and stamp_gen.py write today with the committed bytes. Neither suite needs
+# Freerouting or OpenSCAD: the home-made board's routes are committed, and its stamp models are built on the desk only.
 name: ci
 on:
   pull_request:
@@ -28,6 +30,10 @@ jobs:
           cp /usr/share/kicad/template/fp-lib-table /usr/share/kicad/template/sym-lib-table "$d"/
       - name: KiCad project tests
         run: python3 -m unittest discover -s hardware/kicad/tests -v
+      - name: Home-made board tests
+        run: python3 -m unittest discover -s hardware/stamp/tests -v
       - name: What differs from the committed files
         if: failure()
-        run: python3 hardware/kicad/diffout.py
+        run: |
+          python3 hardware/kicad/diffout.py
+          python3 hardware/kicad/diffout.py stamp

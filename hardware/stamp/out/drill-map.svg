@@ -1,0 +1,211 @@
+<?xml version="1.0" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="70mm" viewBox="0 0 100 70">
+<title>ESP8266 fan controller, home-made board: drill template, 1:1</title>
+<g fill="none" stroke="black" stroke-width="0.15">
+<rect class="outline" x="0" y="0" width="100" height="70"/>
+<ellipse class="hole" cx="25" cy="2.2" rx="0.4" ry="0.4"/>
+<path class="cross" d="M24.1 2.2H25.9M25 1.3V3.1"/>
+<ellipse class="hole" cx="61.5" cy="2.3" rx="0.4" ry="0.4"/>
+<path class="cross" d="M60.6 2.3H62.4M61.5 1.4V3.2"/>
+<ellipse class="hole" cx="4" cy="4" rx="1.6" ry="1.6"/>
+<path class="cross" d="M1.9 4H6.1M4 1.9V6.1"/>
+<ellipse class="hole" cx="10" cy="4" rx="0.55" ry="0.55"/>
+<path class="cross" d="M8.95 4H11.05M10 2.95V5.05"/>
+<ellipse class="hole" cx="16.5" cy="4" rx="0.55" ry="0.55"/>
+<path class="cross" d="M15.45 4H17.55M16.5 2.95V5.05"/>
+<ellipse class="hole" cx="96" cy="4" rx="1.6" ry="1.6"/>
+<path class="cross" d="M93.9 4H98.1M96 1.9V6.1"/>
+<ellipse class="hole" cx="21" cy="5.5" rx="0.4" ry="0.4"/>
+<path class="cross" d="M20.1 5.5H21.9M21 4.6V6.4"/>
+<ellipse class="hole" cx="64.5" cy="5.6" rx="0.4" ry="0.4"/>
+<path class="cross" d="M63.6 5.6H65.4M64.5 4.7V6.5"/>
+<ellipse class="hole" cx="10" cy="8.5" rx="0.55" ry="0.55"/>
+<path class="cross" d="M8.95 8.5H11.05M10 7.45V9.55"/>
+<ellipse class="hole" cx="16.5" cy="8.5" rx="0.55" ry="0.55"/>
+<path class="cross" d="M15.45 8.5H17.55M16.5 7.45V9.55"/>
+<ellipse class="hole" cx="25" cy="9.82" rx="0.4" ry="0.4"/>
+<path class="cross" d="M24.1 9.82H25.9M25 8.92V10.72"/>
+<ellipse class="hole" cx="88" cy="10" rx="0.5" ry="0.5"/>
+<path class="cross" d="M87 10H89M88 9V11"/>
+<ellipse class="hole" cx="88" cy="12.54" rx="0.5" ry="0.5"/>
+<path class="cross" d="M87 12.54H89M88 11.54V13.54"/>
+<ellipse class="hole" cx="21" cy="13.12" rx="0.4" ry="0.4"/>
+<path class="cross" d="M20.1 13.12H21.9M21 12.22V14.02"/>
+<ellipse class="hole" cx="68.4" cy="15" rx="0.4" ry="0.4"/>
+<path class="cross" d="M67.5 15H69.3M68.4 14.1V15.9"/>
+<ellipse class="hole" cx="88" cy="15.08" rx="0.5" ry="0.5"/>
+<path class="cross" d="M87 15.08H89M88 14.08V16.08"/>
+<ellipse class="hole" cx="6.5" cy="15.5" rx="0.65" ry="0.65"/>
+<path class="cross" d="M5.35 15.5H7.65M6.5 14.35V16.65"/>
+<ellipse class="hole" cx="17.45" cy="17" rx="0.5" ry="0.5"/>
+<path class="cross" d="M16.45 17H18.45M17.45 16V18"/>
+<ellipse class="hole" cx="22.55" cy="17" rx="0.5" ry="0.5"/>
+<path class="cross" d="M21.55 17H23.55M22.55 16V18"/>
+<ellipse class="hole" cx="88" cy="19" rx="0.55" ry="0.55"/>
+<path class="cross" d="M86.95 19H89.05M88 17.95V20.05"/>
+<ellipse class="hole" cx="92.5" cy="19" rx="0.55" ry="0.55"/>
+<path class="cross" d="M91.45 19H93.55M92.5 17.95V20.05"/>
+<ellipse class="hole" cx="6.5" cy="20.58" rx="0.65" ry="0.65"/>
+<path class="cross" d="M5.35 20.58H7.65M6.5 19.43V21.73"/>
+<ellipse class="hole" cx="68.4" cy="22.62" rx="0.4" ry="0.4"/>
+<path class="cross" d="M67.5 22.62H69.3M68.4 21.72V23.52"/>
+<ellipse class="hole" cx="37.6" cy="24" rx="0.4" ry="0.4"/>
+<path class="cross" d="M36.7 24H38.5M37.6 23.1V24.9"/>
+<ellipse class="hole" cx="14" cy="24.5" rx="0.4" ry="0.4"/>
+<path class="cross" d="M13.1 24.5H14.9M14 23.6V25.4"/>
+<ellipse class="hole" cx="16.54" cy="24.5" rx="0.4" ry="0.4"/>
+<path class="cross" d="M15.64 24.5H17.44M16.54 23.6V25.4"/>
+<ellipse class="hole" cx="19.08" cy="24.5" rx="0.4" ry="0.4"/>
+<path class="cross" d="M18.18 24.5H19.98M19.08 23.6V25.4"/>
+<ellipse class="hole" cx="48" cy="25" rx="0.4" ry="0.4"/>
+<path class="cross" d="M47.1 25H48.9M48 24.1V25.9"/>
+<ellipse class="hole" cx="50.5" cy="25" rx="0.4" ry="0.4"/>
+<path class="cross" d="M49.6 25H51.4M50.5 24.1V25.9"/>
+<ellipse class="hole" cx="88" cy="25.5" rx="0.55" ry="0.55"/>
+<path class="cross" d="M86.95 25.5H89.05M88 24.45V26.55"/>
+<ellipse class="hole" cx="92.5" cy="25.5" rx="0.55" ry="0.55"/>
+<path class="cross" d="M91.45 25.5H93.55M92.5 24.45V26.55"/>
+<ellipse class="hole" cx="65.4" cy="26" rx="0.4" ry="0.4"/>
+<path class="cross" d="M64.5 26H66.3M65.4 25.1V26.9"/>
+<ellipse class="hole" cx="62.4" cy="29" rx="0.4" ry="0.4"/>
+<path class="cross" d="M61.5 29H63.3M62.4 28.1V29.9"/>
+<ellipse class="hole" cx="44.928" cy="29.38" rx="0.6" ry="0.6"/>
+<path class="cross" d="M43.828 29.38H46.028M44.928 28.28V30.48"/>
+<ellipse class="hole" cx="54.072" cy="29.38" rx="0.6" ry="0.6"/>
+<path class="cross" d="M52.972 29.38H55.172M54.072 28.28V30.48"/>
+<ellipse class="hole" cx="88" cy="30" rx="0.5" ry="0.5"/>
+<path class="cross" d="M87 30H89M88 29V31"/>
+<ellipse class="hole" cx="93" cy="30" rx="0.5" ry="0.5"/>
+<path class="cross" d="M92 30H94M93 29V31"/>
+<ellipse class="hole" cx="6.5" cy="30.92" rx="0.5" ry="0.5"/>
+<path class="cross" d="M5.5 30.92H7.5M6.5 29.92V31.92"/>
+<ellipse class="hole" cx="11" cy="30.92" rx="0.4" ry="0.4"/>
+<path class="cross" d="M10.1 30.92H11.9M11 30.02V31.82"/>
+<ellipse class="hole" cx="18.62" cy="30.92" rx="0.4" ry="0.4"/>
+<path class="cross" d="M17.72 30.92H19.52M18.62 30.02V31.82"/>
+<ellipse class="hole" cx="37.6" cy="31.62" rx="0.4" ry="0.4"/>
+<path class="cross" d="M36.7 31.62H38.5M37.6 30.72V32.52"/>
+<ellipse class="hole" cx="88" cy="32.54" rx="0.5" ry="0.5"/>
+<path class="cross" d="M87 32.54H89M88 31.54V33.54"/>
+<ellipse class="hole" cx="93" cy="32.54" rx="0.5" ry="0.5"/>
+<path class="cross" d="M92 32.54H94M93 31.54V33.54"/>
+<ellipse class="hole" cx="6.5" cy="33.46" rx="0.5" ry="0.5"/>
+<path class="cross" d="M5.5 33.46H7.5M6.5 32.46V34.46"/>
+<ellipse class="hole" cx="65.4" cy="33.62" rx="0.4" ry="0.4"/>
+<path class="cross" d="M64.5 33.62H66.3M65.4 32.72V34.52"/>
+<ellipse class="hole" cx="88" cy="35.08" rx="0.5" ry="0.5"/>
+<path class="cross" d="M87 35.08H89M88 34.08V36.08"/>
+<ellipse class="hole" cx="93" cy="35.08" rx="0.5" ry="0.5"/>
+<path class="cross" d="M92 35.08H94M93 34.08V36.08"/>
+<ellipse class="hole" cx="6.5" cy="36" rx="0.5" ry="0.5"/>
+<path class="cross" d="M5.5 36H7.5M6.5 35V37"/>
+<ellipse class="hole" cx="62.4" cy="36.62" rx="0.4" ry="0.4"/>
+<path class="cross" d="M61.5 36.62H63.3M62.4 35.72V37.52"/>
+<ellipse class="hole" cx="34.6" cy="39.5" rx="0.4" ry="0.4"/>
+<path class="cross" d="M33.7 39.5H35.5M34.6 38.6V40.4"/>
+<ellipse class="hole" cx="13" cy="40" rx="0.8" ry="0.8"/>
+<path class="cross" d="M11.7 40H14.3M13 38.7V41.3"/>
+<ellipse class="hole" cx="18.08" cy="40" rx="0.8" ry="0.8"/>
+<path class="cross" d="M16.78 40H19.38M18.08 38.7V41.3"/>
+<ellipse class="hole" cx="44.928" cy="44.62" rx="0.6" ry="0.6"/>
+<path class="cross" d="M43.828 44.62H46.028M44.928 43.52V45.72"/>
+<ellipse class="hole" cx="54.072" cy="44.62" rx="0.6" ry="0.6"/>
+<path class="cross" d="M52.972 44.62H55.172M54.072 43.52V45.72"/>
+<ellipse class="hole" cx="17.88" cy="47" rx="0.4" ry="0.4"/>
+<path class="cross" d="M16.98 47H18.78M17.88 46.1V47.9"/>
+<ellipse class="hole" cx="25.5" cy="47" rx="0.4" ry="0.4"/>
+<path class="cross" d="M24.6 47H26.4M25.5 46.1V47.9"/>
+<ellipse class="hole" cx="34.6" cy="47.12" rx="0.4" ry="0.4"/>
+<path class="cross" d="M33.7 47.12H35.5M34.6 46.22V48.02"/>
+<ellipse class="hole" cx="51.3" cy="50.38" rx="0.4" ry="0.4"/>
+<path class="cross" d="M50.4 50.38H52.2M51.3 49.48V51.28"/>
+<ellipse class="hole" cx="69.54" cy="50.38" rx="0.4" ry="0.4"/>
+<path class="cross" d="M68.64 50.38H70.44M69.54 49.48V51.28"/>
+<ellipse class="hole" cx="20" cy="50.5" rx="0.4" ry="0.4"/>
+<path class="cross" d="M19.1 50.5H20.9M20 49.6V51.4"/>
+<ellipse class="hole" cx="6.5" cy="51" rx="0.4" ry="0.4"/>
+<path class="cross" d="M5.6 51H7.4M6.5 50.1V51.9"/>
+<ellipse class="hole" cx="26.54" cy="51.38" rx="0.4" ry="0.4"/>
+<path class="cross" d="M25.64 51.38H27.44M26.54 50.48V52.28"/>
+<ellipse class="hole" cx="20" cy="53.04" rx="0.4" ry="0.4"/>
+<path class="cross" d="M19.1 53.04H20.9M20 52.14V53.94"/>
+<ellipse class="hole" cx="6.5" cy="53.54" rx="0.4" ry="0.4"/>
+<path class="cross" d="M5.6 53.54H7.4M6.5 52.64V54.44"/>
+<ellipse class="hole" cx="6.5" cy="56.08" rx="0.4" ry="0.4"/>
+<path class="cross" d="M5.6 56.08H7.4M6.5 55.18V56.98"/>
+<ellipse class="hole" cx="12" cy="57" rx="0.4" ry="0.4"/>
+<path class="cross" d="M11.1 57H12.9M12 56.1V57.9"/>
+<ellipse class="hole" cx="19.62" cy="57" rx="0.4" ry="0.4"/>
+<path class="cross" d="M18.72 57H20.52M19.62 56.1V57.9"/>
+<ellipse class="hole" cx="39.92" cy="58" rx="0.4" ry="0.4"/>
+<path class="cross" d="M39.02 58H40.82M39.92 57.1V58.9"/>
+<ellipse class="hole" cx="42.46" cy="58" rx="0.4" ry="0.4"/>
+<path class="cross" d="M41.56 58H43.36M42.46 57.1V58.9"/>
+<ellipse class="hole" cx="45" cy="58" rx="0.4" ry="0.4"/>
+<path class="cross" d="M44.1 58H45.9M45 57.1V58.9"/>
+<ellipse class="hole" cx="51.3" cy="58" rx="0.4" ry="0.4"/>
+<path class="cross" d="M50.4 58H52.2M51.3 57.1V58.9"/>
+<ellipse class="hole" cx="69.54" cy="58" rx="0.4" ry="0.4"/>
+<path class="cross" d="M68.64 58H70.44M69.54 57.1V58.9"/>
+<ellipse class="hole" cx="59.5" cy="58.88" rx="0.55" ry="0.55"/>
+<path class="cross" d="M58.45 58.88H60.55M59.5 57.83V59.93"/>
+<ellipse class="hole" cx="26.54" cy="59" rx="0.4" ry="0.4"/>
+<path class="cross" d="M25.64 59H27.44M26.54 58.1V59.9"/>
+<ellipse class="hole" cx="13" cy="62.5" rx="0.55" ry="0.55"/>
+<path class="cross" d="M11.95 62.5H14.05M13 61.45V63.55"/>
+<ellipse class="hole" cx="15.54" cy="62.5" rx="0.55" ry="0.55"/>
+<path class="cross" d="M14.49 62.5H16.59M15.54 61.45V63.55"/>
+<ellipse class="hole" cx="18.08" cy="62.5" rx="0.55" ry="0.55"/>
+<path class="cross" d="M17.03 62.5H19.13M18.08 61.45V63.55"/>
+<ellipse class="hole" cx="24" cy="64.4" rx="0.5" ry="0.5"/>
+<path class="cross" d="M23 64.4H25M24 63.4V65.4"/>
+<ellipse class="hole" cx="26.54" cy="64.4" rx="0.5" ry="0.5"/>
+<path class="cross" d="M25.54 64.4H27.54M26.54 63.4V65.4"/>
+<ellipse class="hole" cx="29.08" cy="64.4" rx="0.5" ry="0.5"/>
+<path class="cross" d="M28.08 64.4H30.08M29.08 63.4V65.4"/>
+<ellipse class="hole" cx="31.62" cy="64.4" rx="0.5" ry="0.5"/>
+<path class="cross" d="M30.62 64.4H32.62M31.62 63.4V65.4"/>
+<ellipse class="hole" cx="45" cy="64.4" rx="0.5" ry="0.5"/>
+<path class="cross" d="M44 64.4H46M45 63.4V65.4"/>
+<ellipse class="hole" cx="47.54" cy="64.4" rx="0.5" ry="0.5"/>
+<path class="cross" d="M46.54 64.4H48.54M47.54 63.4V65.4"/>
+<ellipse class="hole" cx="50.08" cy="64.4" rx="0.5" ry="0.5"/>
+<path class="cross" d="M49.08 64.4H51.08M50.08 63.4V65.4"/>
+<ellipse class="hole" cx="52.62" cy="64.4" rx="0.5" ry="0.5"/>
+<path class="cross" d="M51.62 64.4H53.62M52.62 63.4V65.4"/>
+<ellipse class="hole" cx="67" cy="64.4" rx="0.5" ry="0.5"/>
+<path class="cross" d="M66 64.4H68M67 63.4V65.4"/>
+<ellipse class="hole" cx="69.54" cy="64.4" rx="0.5" ry="0.5"/>
+<path class="cross" d="M68.54 64.4H70.54M69.54 63.4V65.4"/>
+<ellipse class="hole" cx="72.08" cy="64.4" rx="0.5" ry="0.5"/>
+<path class="cross" d="M71.08 64.4H73.08M72.08 63.4V65.4"/>
+<ellipse class="hole" cx="74.62" cy="64.4" rx="0.5" ry="0.5"/>
+<path class="cross" d="M73.62 64.4H75.62M74.62 63.4V65.4"/>
+<ellipse class="hole" cx="4" cy="66" rx="1.6" ry="1.6"/>
+<path class="cross" d="M1.9 66H6.1M4 63.9V68.1"/>
+<ellipse class="hole" cx="96" cy="66" rx="1.6" ry="1.6"/>
+<path class="cross" d="M93.9 66H98.1M96 63.9V68.1"/>
+<ellipse class="hole" cx="59.5" cy="66.5" rx="0.55" ry="0.55"/>
+<path class="cross" d="M58.45 66.5H60.55M59.5 65.45V67.55"/>
+</g>
+<g font-family="sans-serif" font-size="2" fill="black" stroke="none">
+<text x="77" y="39">Drill (mm)</text>
+<text x="83" y="42.7">0.8  x 41</text>
+<ellipse cx="79" cy="42" rx="0.4" ry="0.4" fill="none" stroke="black" stroke-width="0.15"/>
+<text x="83" y="45.7">1.0  x 26</text>
+<ellipse cx="79" cy="45" rx="0.5" ry="0.5" fill="none" stroke="black" stroke-width="0.15"/>
+<text x="83" y="48.7">1.1  x 13</text>
+<ellipse cx="79" cy="48" rx="0.55" ry="0.55" fill="none" stroke="black" stroke-width="0.15"/>
+<text x="83" y="51.7">1.2  x 4</text>
+<ellipse cx="79" cy="51" rx="0.6" ry="0.6" fill="none" stroke="black" stroke-width="0.15"/>
+<text x="83" y="54.7">1.3  x 2</text>
+<ellipse cx="79" cy="54" rx="0.65" ry="0.65" fill="none" stroke="black" stroke-width="0.15"/>
+<text x="83" y="57.7">1.6  x 2</text>
+<ellipse cx="79" cy="57" rx="0.8" ry="0.8" fill="none" stroke="black" stroke-width="0.15"/>
+<text x="83" y="60.7">3.2  x 4</text>
+<ellipse cx="79" cy="60" rx="1.6" ry="1.6" fill="none" stroke="black" stroke-width="0.15"/>
+<path d="M7.4 68.5V69.3H57.4V68.5" fill="none" stroke="black" stroke-width="0.15"/>
+<text x="32.4" y="68.1" text-anchor="middle">50 mm</text>
+<text x="43.5" y="4" text-anchor="middle">FRONT: a cross marks a hole</text>
+</g>
+</svg>

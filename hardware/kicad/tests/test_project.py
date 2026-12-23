@@ -8,6 +8,7 @@ from pathlib import Path
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import ids
+import project
 from project import write_project
 from sexp import Sym, find, find_all, parse
 
@@ -40,6 +41,23 @@ class ProjectTest(unittest.TestCase):
             self.assertEqual(pro["board"]["design_settings"]["rules"]["min_copper_edge_clearance"], 0.5)
             self.assertIn('(name "fan_controller")', (Path(d) / "fp-lib-table").read_text())
             self.assertIn('(name "fan_controller")', (Path(d) / "sym-lib-table").read_text())
+
+    def test_rules_for_a_second_board(self):
+        rules = dict(project.RULES, clearance=1.0, edge=1.0, hole=1.0)
+        ds = project.project_json("x", rules=rules, track_widths=[1.0, 2.0],
+                                  severities={"lib_footprint_mismatch": "ignore"})["board"]["design_settings"]
+        r = ds["rules"]
+        self.assertEqual((r["min_clearance"], r["min_copper_edge_clearance"], r["min_hole_clearance"]), (1.0, 1.0, 1.0))
+        self.assertEqual(ds["track_widths"], [0.0, 1.0, 2.0])
+        self.assertEqual(ds["rule_severities"], {"lib_footprint_mismatch": "ignore"})
+        self.assertNotIn("rule_severities", project.project_json("fan_controller")["board"]["design_settings"])
+
+    def test_library_tables_can_point_elsewhere(self):
+        d = Path(tempfile.mkdtemp())
+        project.write_project(d, name="x", lib_uri="${KIPRJMOD}/../kicad")
+        self.assertTrue((d / "x.kicad_pro").is_file())
+        self.assertIn('(uri "${KIPRJMOD}/../kicad/fan_controller.kicad_sym")', (d / "sym-lib-table").read_text())
+        self.assertIn('(uri "${KIPRJMOD}/../kicad/fan_controller.pretty")', (d / "fp-lib-table").read_text())
 
     def test_ids_deterministic(self):
         self.assertEqual(ids.sym("R1"), ids.sym("R1"))

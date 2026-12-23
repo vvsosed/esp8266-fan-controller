@@ -1,0 +1,5 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "fan_controller") (type "KiCad") (uri "${KIPRJMOD}/../kicad/fan_controller.kicad_sym") (options "") (descr "Mini-360 buck module symbol"))
+	(lib (name "stamp") (type "KiCad") (uri "${KIPRJMOD}/stamp.kicad_sym") (options "") (descr "ESP-12F without its flash pins"))
+)

@@ -17,6 +17,7 @@ from sexp import Sym, dump, find, find_all, parse
 
 SYMBOL_DIR = Path("/usr/share/kicad/symbols")
 PROJECT_SYM = Path(__file__).resolve().parent / "fan_controller.kicad_sym"
+LIBRARIES = {"fan_controller": PROJECT_SYM}    # nickname -> symbol library; any other nickname is a stock one
 KICAD_CLI = "kicad-cli"
 CLI_ENV = {**os.environ, "LC_ALL": "C.UTF-8"}     # kicad-cli writes numbers the way the locale says (a uk_UA desk puts decimal
                                                  # commas in the drill map's legend); the fab files are made in the C locale
@@ -26,7 +27,7 @@ _LIBS = {}
 
 def _lib(lib):
     if lib not in _LIBS:
-        path = PROJECT_SYM if lib == "fan_controller" else SYMBOL_DIR / f"{lib}.kicad_sym"
+        path = LIBRARIES.get(lib, SYMBOL_DIR / f"{lib}.kicad_sym")
         _LIBS[lib] = parse(path.read_text(encoding="utf-8"))
     return _LIBS[lib]
 
