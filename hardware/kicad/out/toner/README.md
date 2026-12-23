@@ -1,7 +1,7 @@
 # Factory board toner sheets: read this before etching
 
 **Etched and soldered the usual way, this board will not power up.** To make a board at home, use the home-made one in
-`hardware/stamp/` (`python3 hardware/stamp/toner.py` makes its sheets).
+`hardware/stamp/` (retired, but complete; the README's "Home-made board" section says how to make its sheets).
 
 This layout relies on plated holes, which a home-made board doesn't have. Without them, tracks on the front that end
 under a part stay open, among them the 12 V to the Mini-360. If you etch it anyway:
