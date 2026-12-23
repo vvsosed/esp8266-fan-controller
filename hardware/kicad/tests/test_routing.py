@@ -76,11 +76,12 @@ class RoutingTest(unittest.TestCase):
             if t.GetClass() != "PCB_TRACK":
                 continue
             w, net = mm(t.GetWidth()), t.GetNetname()
-            self.assertGreaterEqual(w, 0.5, net)
+            narrow = net in ("TX", "RX", "TACH3", "IO13")        # layout.NECK, where two share a gap between pads
+            self.assertGreaterEqual(w, 0.85 if narrow else 1.0, net)
             if net in ("+12V_IN", "+12V_FUSED", "+12V", "+12V_SW"):
                 self.assertGreaterEqual(w, 1.5, net)
             if net == "3V3":
-                self.assertGreaterEqual(w, 0.5)
+                self.assertGreaterEqual(w, 1.0)
 
     def test_trunk_is_two_mm(self):
         """The input and the fused link, which carry everything, are 2 mm throughout."""

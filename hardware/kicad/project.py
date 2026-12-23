@@ -4,8 +4,8 @@ from pathlib import Path
 
 import ids
 
-RULES = dict(clearance=0.25, track=0.5, via=0.8, drill=0.4, edge=0.5, min_track=0.5)
-TRACK_WIDTHS = [0.5, 1.5, 2.0]
+RULES = dict(clearance=0.25, track=1.0, via=0.8, drill=0.4, edge=0.5, min_track=0.85)
+TRACK_WIDTHS = [0.85, 1.0, 1.5, 2.0]
 
 LIB_TABLE = '({kind}_lib_table\n\t(version 7)\n\t(lib (name "fan_controller") (type "KiCad") (uri "{uri}") (options "") (descr "{descr}"))\n)\n'
 
