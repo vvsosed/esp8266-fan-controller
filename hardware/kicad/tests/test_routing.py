@@ -76,7 +76,7 @@ class RoutingTest(unittest.TestCase):
             if t.GetClass() != "PCB_TRACK":
                 continue
             w, net = mm(t.GetWidth()), t.GetNetname()
-            self.assertGreaterEqual(w, 0.3, net)
+            self.assertGreaterEqual(w, 0.5, net)
             if net in ("+12V_IN", "+12V_FUSED", "+12V", "+12V_SW"):
                 self.assertGreaterEqual(w, 1.5, net)
             if net == "3V3":

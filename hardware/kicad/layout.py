@@ -339,7 +339,7 @@ for i, name in enumerate(("12V", "GND", "FLOW")):
 
 # ---- copper. A route is (net, layer, points[, width]); a point is (x, y) or "REF.PAD" (the pad centre, checked
 # against the net). Widths per net, else TRACK_WIDTH. Vias are (net, (x, y)), VIA = (diameter, drill).
-TRACK_WIDTH = 0.3
+TRACK_WIDTH = 0.5
 WIDTH = {"+12V_IN": 2.0, "+12V_FUSED": 2.0, "+12V": 2.0, "+12V_SW": 2.0, "3V3": 0.5, "GND": 1.5}
 VIA = (0.8, 0.4)
 # the 12 V return pads: the input's GND and the fans' GND pins tie into the GND pours through
@@ -368,7 +368,7 @@ ROUTES = [
     ("GND", "B.Cu", [(42.6, 17.9), (40.0, 20.5), (40.0, 21.8)], 0.5),
     # ---- module right side: serial between the FLASH button's pad rows, the tach lines under the button, the rest as a staircase
     ("TX", "F.Cu", ["U1.22", (44.4, 1.5), (46.5, 3.6), (56.5, 3.6), (60.5, 7.6), (65.8, 7.6), "J1.1"]),
-    ("RX", "F.Cu", ["U1.21", (44.4, 3.5), (45.5, 4.6), (56.5, 4.6), (60.5, 8.6), (63.3, 8.6), (66.24, 11.54), "J1.2"]),
+    ("RX", "F.Cu", ["U1.21", (44.4, 3.5), (45.6, 4.7), (56.4, 4.7), (60.4, 8.7), (63.4, 8.7), (66.24, 11.54), "J1.2"]),
     ("TACH1", "F.Cu", ["U1.20", (44.4, 5.5), (45.6, 6.7), (47.25, 8.35), (49.65, 8.35), "R7.1"]),   # (45.6, 6.7): the J3 branch's via
     ("TACH2", "F.Cu", ["U1.19", (44.4, 7.5), (46.9, 10.0), "R8.1"]),
     ("IO0", "F.Cu", ["U1.18", (44.4, 9.5), (47.1, 12.2), (52.5, 12.2), "R9.1"]),
@@ -389,7 +389,7 @@ ROUTES = [
     ("EN", "F.Cu", ["U1.3", (24.2, 5.5), (24.2, 7.9), (23.5, 8.6), (21.9, 8.6), (20.7, 9.8), "R2.1"]),
     # IO16 goes east on the back, under the module and the pull-up bodies, down the right edge to R3, then to R6
     ("IO16", "F.Cu", ["U1.4", (25.3, 7.5)]),
-    ("IO16", "B.Cu", [(25.3, 7.5), (26.3, 8.5), (26.3, 11.5), (27.3, 12.5), (62.4, 12.5), (64.4, 14.5), (64.4, 36.9), (63.7, 37.6), "R3.1"]),
+    ("IO16", "B.Cu", [(25.3, 7.5), (26.4, 8.6), (26.4, 11.5), (27.4, 12.5), (62.4, 12.5), (64.4, 14.5), (64.4, 36.9), (63.7, 37.6), "R3.1"]),
     ("IO16", "F.Cu", ["R3.1", "R6.1"]),
     # TACH3, IO12 and IO13 drop to the back beside the module and run south in three lanes
     ("TACH3", "F.Cu", ["U1.5", (22.6, 9.5)]),
@@ -409,7 +409,7 @@ ROUTES = [
     ("FLOW", "B.Cu", ["J7.3", (3.5, 37.6), (4.5, 38.62), "R13.1"]),
     ("Q4_B", "B.Cu", ["Q4.2", (8.0, 31.96), (10.0, 31.96), "R13.2"]),
     # PWM driver and bus (front, above the fan row), the tach lines dropping under it through vias
-    ("Q1_B", "B.Cu", ["R5.2", (35.37, 35.75), (40.0, 35.75), (41.04, 36.79), "Q1.2"]),
+    ("Q1_B", "B.Cu", ["R5.2", (35.37, 35.6), (39.85, 35.6), (41.04, 36.79), "Q1.2"]),
     ("PWM", "F.Cu", ["Q1.3", (43.58, 40.6)]),
     ("PWM", "F.Cu", [(18.62, 40.6), (57.62, 40.6)]),
     ("PWM", "F.Cu", ["J3.4", (18.62, 40.6)]),
@@ -419,9 +419,9 @@ ROUTES = [
     ("TACH1", "B.Cu", [(16.08, 41.75), (16.08, 30.6)]),
     # up the front between R14 and R4, a jog east past the diode's cathode pad (the one its body stands on), then the
     # back under the +12V trunk and up between the pull-ups
-    ("TACH1", "F.Cu", [(16.08, 30.6), (16.08, 29.8), (17.75, 28.13), (17.75, 22.3)]),
+    ("TACH1", "F.Cu", [(16.08, 30.6), (16.08, 29.9), (17.85, 28.13), (17.85, 22.3)]),
     # the J3 branch crosses the module on the back: on the front it would pass between two castellations, where solder bridges
-    ("TACH1", "B.Cu", [(17.75, 22.3), (16.08, 20.63), (16.08, 17.0), (19.2, 13.88), (19.2, 4.5), (43.4, 4.5), (45.6, 6.7)]),
+    ("TACH1", "B.Cu", [(17.85, 22.3), (16.08, 20.53), (16.08, 17.0), (19.2, 13.88), (19.2, 4.5), (43.4, 4.5), (45.6, 6.7)]),
     ("TACH2", "F.Cu", ["J4.3", (35.58, 41.75)]),
     ("TACH2", "B.Cu", [(35.58, 41.75), (37.0, 40.33), (37.0, 39.3)]),
     ("TACH2", "F.Cu", [(37.0, 39.3), (37.0, 22.3)]),
@@ -437,7 +437,7 @@ VIAS = [
     ("3V3", (29.3, 14.6)),
     ("IO16", (25.3, 7.5)), ("TACH3", (22.6, 9.5)), ("TACH3", (8.0, 28.7)), ("TACH3", (19.0, 28.7)),
     ("IO12", (25.3, 11.5)), ("IO13", (24.7, 13.5)),
-    ("TACH1", (16.08, 41.75)), ("TACH1", (16.08, 30.6)), ("TACH1", (17.75, 22.3)), ("TACH1", (45.6, 6.7)),
+    ("TACH1", (16.08, 41.75)), ("TACH1", (16.08, 30.6)), ("TACH1", (17.85, 22.3)), ("TACH1", (45.6, 6.7)),
     ("TACH2", (35.58, 41.75)), ("TACH2", (37.0, 39.3)), ("TACH2", (37.0, 22.3)), ("TACH2", (37.0, 14.3)),
     ("GND", (27.4, 27.5)), ("GND", (31.5, 30.0)), ("GND", (26.9, 34.5)), ("GND", (24.0, 33.0)), ("GND", (35.25, 31.5)), ("GND", (40.0, 39.3)),
 ]
