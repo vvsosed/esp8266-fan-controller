@@ -43,7 +43,7 @@ fan_controller/
 │   └── board/           # perfboard placement plan for a bare ESP-12F: `python3 page.py` regenerates board.html
 ├── hardware/
 │   ├── kicad/           # KiCad 10 project, generated: schematic, two-layer PCB, fab files in out/ (`python3 gen.py`)
-│   └── stamp/           # the same circuit as a home-made board, stamps and build sheet in out/ (`python3 stamp_gen.py`)
+│   └── stamp/           # the same circuit as a home-made board: retired, kept as it was at `150ea2b`
 ├── mqtt-broker/         # throwaway Mosquitto in Docker for testing MQTT (Dockerfile + entrypoint.sh)
 └── build/               # only if you export binaries (-e); not committed
 ```
@@ -96,7 +96,12 @@ in KiCad to look around, but don't edit the generated files: the next run overwr
 
 ---
 
-## Home-made board
+## Home-made board (retired)
+
+> **Retired on 2026-12-23.** Only the factory board above is developed now. The files here stay as they were at commit
+> `150ea2b`, the last one whose tests passed for this board: later circuit changes don't reach them, and CI no longer
+> tests them. The committed board can still be built from what is here. To run its scripts, check out that commit
+> (`git switch --detach 150ea2b`, with KiCad 10.0.9), because they use the factory board's code and circuit data, which move on.
 
 `hardware/stamp/` lays out the same circuit a second time, for a board made at home: two stamps printed on an FDM printer
 put etch resist on a two-sided copper-clad blank, which is then etched, drilled by hand and soldered. The factory board
@@ -188,7 +193,8 @@ Mini-360, where an iron can't reach, and without plating its power module gets n
 `hardware/kicad/out/toner/`, with a README on what it would take; nothing keeps them current.
 
 **To change it**: the circuit is the factory board's (`docs/board/data.py`, through `hardware/kicad/netlist.py`), so a
-change there reaches both boards, and every position and track of this board is in `hardware/stamp/stamp_layout.py`. The
+change there would reach this board too if it were regenerated, and every position and track of this board is in
+`hardware/stamp/stamp_layout.py`. The
 board is routed by hand. `autoroute.py` hands the board with only its hand-drawn routes to Freerouting 2.6.0 and writes
 what Freerouting adds to `routes_auto.py`. It runs a `freerouting` command on the path: KiCad's Freerouting plugin
 installs only the jar (`~/.local/share/kicad/10.0/3rdparty/plugins/app_freerouting_kicad-plugin/jar/`), so make it a
