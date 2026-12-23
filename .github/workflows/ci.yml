@@ -13,7 +13,7 @@ jobs:
     name: test
     runs-on: ubuntu-latest
     container:
-      image: kicad/kicad:10.0.8        # the version the committed files were made with: bump it when the desk's KiCad moves
+      image: kicad/kicad:10.0.9        # the version the committed files were made with: bump it when the desk's KiCad moves
       options: --user root
     steps:
       - uses: actions/checkout@v4
